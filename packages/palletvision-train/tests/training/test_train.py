@@ -155,3 +155,26 @@ def test_config_driven_run_on_real_loco_images(tmp_path: Path) -> None:
     assert len(result.losses) == 4 and all(np.isfinite(result.losses))
     classes = yaml.safe_load((REPO / "contracts/classes.yaml").read_text())["stage1"]
     assert len(classes) == 1
+
+
+def test_fixed_step_alpha_is_independent_of_dataset_epoch_length(tmp_path: Path) -> None:
+    runs = []
+    for count, epochs in ((8, 4), (16, 2)):
+        runs.append(
+            train(
+                small_model(),
+                synthetic(count),
+                epochs=epochs,
+                batch_size=4,
+                lr=1e-3,
+                device="cpu",
+                output_dir=tmp_path / str(count),
+                alpha_schedule="step",
+                alpha_init=0.5,
+                alpha_final=0.1,
+                alpha_decay_steps=6,
+            )
+        )
+    expected = [progressive_alpha(step / 6, 2, 0.5, 0.1) for step in range(8)]
+    assert runs[0].alphas == pytest.approx(expected)
+    assert runs[1].alphas == pytest.approx(expected)

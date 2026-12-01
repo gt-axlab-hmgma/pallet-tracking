@@ -97,6 +97,7 @@ def train(
     alpha_schedule: str = "epoch",
     alpha_init: float = 0.8,
     alpha_final: float = 0.1,
+    alpha_decay_steps: int | None = None,
     ema: bool = False,
     ema_decay: float = 0.9999,
     ema_tau: float = 2000.0,
@@ -172,6 +173,8 @@ def train(
         torch.cuda.set_device(dev)
     main = info.is_main
     model.to(dev).train()
+    if alpha_decay_steps is not None and (alpha_decay_steps < 1 or alpha_schedule != "step"):
+        raise ValueError("alpha_decay_steps requires a positive span and step scheduling")
     loss_fn = loss_fn or DetectionLoss()
     per_step = batch_size * info.world_size  # images in one step, over all processes
     accumulate = max(round(nominal_batch / per_step), 1) if nominal_batch else 1
@@ -255,7 +258,10 @@ def train(
                 break
             batch = batch.to(dev, non_blocking=dev.type == "cuda")
             if alpha_schedule == "step":  # a fractional epoch: the weight moves with every step
-                alpha = progressive_alpha(steps / len(loader), epochs, alpha_init, alpha_final)
+                if alpha_decay_steps is None:
+                    alpha = progressive_alpha(steps / len(loader), epochs, alpha_init, alpha_final)
+                else:
+                    alpha = progressive_alpha(steps / alpha_decay_steps, 2, alpha_init, alpha_final)
             update_now = (index + 1) % accumulate == 0 or index + 1 == len(loader)
             # gradients are averaged across processes only on the batch that ends an update
             no_sync = (
