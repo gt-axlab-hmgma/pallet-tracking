@@ -20,6 +20,7 @@ members = [
     "palletvision-events",
     "palletvision-infer",
     "palletvision-model",
+    "palletvision-motion",
     "palletvision-preprocess",
     "palletvision-track",
     "palletvision-train",
@@ -1815,6 +1816,27 @@ dependencies = [
 requires-dist = [
     { name = "torch", marker = "sys_platform != 'win32'", specifier = ">=2.4" },
     { name = "torch", marker = "sys_platform == 'win32'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cu128" },
+]
+
+[[package]]
+name = "palletvision-motion"
+version = "0.1.0"
+source = { editable = "packages/palletvision-motion" }
+dependencies = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "opencv-python" },
+    { name = "palletvision-zones" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "opencv-python", specifier = ">=4.10" },
+    { name = "palletvision-zones", editable = "packages/palletvision-zones" },
+    { name = "scipy", specifier = ">=1.11" },
 ]
 
 [[package]]
