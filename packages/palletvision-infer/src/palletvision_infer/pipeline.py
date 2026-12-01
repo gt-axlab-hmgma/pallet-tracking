@@ -31,7 +31,7 @@ def run(
     last = time.perf_counter()
     try:
         with FrameSource(source, fps=fps) as frames:
-            out_fps = fps or frames.source_fps or 30.0
+            out_fps = frames.effective_fps or fps or 30.0
             for frame in frames:
                 det = detector.detect(frame.image)
                 now = time.perf_counter()

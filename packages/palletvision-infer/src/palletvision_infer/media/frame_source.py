@@ -1,3 +1,5 @@
+import math
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,23 +25,30 @@ class FrameSource:
     """Yields frames from a video file or webcam, optionally thinned to a fixed rate."""
 
     def __init__(self, source: int | str | Path, fps: float | None = None) -> None:
+        if fps is not None and (not math.isfinite(fps) or fps <= 0):
+            raise ValueError("Processing rate must be finite and positive")
         self._cap = cv2.VideoCapture(source if isinstance(source, int) else str(source))
         if not self._cap.isOpened():
             raise OSError(f"cannot open video source: {source}")
-        self.source_fps = self._cap.get(cv2.CAP_PROP_FPS) or 0.0
-        self._step = 1
-        if fps and self.source_fps > fps:
-            self._step = max(1, round(self.source_fps / fps))
+        reported = self._cap.get(cv2.CAP_PROP_FPS)
+        self.source_fps = reported if math.isfinite(reported) and reported > 0 else 0.0
+        self.effective_fps = (
+            min(fps, self.source_fps) if fps and self.source_fps else self.source_fps
+        )
+        self._interval = self.source_fps / self.effective_fps if self.effective_fps else 1.0
 
     def __iter__(self) -> Iterator[Frame]:
         index = 0
+        next_sample = 0.0
+        began = time.monotonic()
         while True:
             ok, image = self._cap.read()
             if not ok:
                 return
-            if index % self._step == 0:
-                timestamp = index / self.source_fps if self.source_fps else 0.0
+            if index + 1e-9 >= next_sample:
+                timestamp = index / self.source_fps if self.source_fps else time.monotonic() - began
                 yield Frame(index, timestamp, image)
+                next_sample += self._interval
             index += 1
 
     def close(self) -> None:
