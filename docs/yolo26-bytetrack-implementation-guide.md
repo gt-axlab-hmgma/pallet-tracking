@@ -90,7 +90,7 @@ The existing pipeline stays as is: `decode` + `OnnxRuntimeBackend`/`TorchBackend
 | `palletvision-track` (new, numpy + scipy) | `kalman.py`, `matching.py`, `bytetrack.py`, `votes.py` | No torch. Written so it can be ported to C++ later |
 | `palletvision-pipeline` (new) | `run.py` (`pv-run`) | Depends on infer, track, zones, events |
 | `configs/` | `model/yolo26n.yaml`, `data/loco.yaml`, `data/sordi.yaml`, `data/loco_sordi.yaml`, `train/stage1_pallet.yaml`, `track/bytetrack.yaml` | Hydra groups |
-| `tests/golden/` | `tracker/*.json` | Language-neutral tracker fixtures, same style as `tests/golden/zones` |
+| `packages/palletvision-{zones,track}/tests/golden/` | `tracker/*.json` | Language-neutral tracker fixtures, same style as `packages/palletvision-zones/tests/golden` |
 
 ---
 
@@ -559,12 +559,12 @@ Add only if ID switches after occlusion are a measured problem.
 ### Step K10. Integration with the zone engine
 - Map each output track to the existing `Track(track_id, object_type, box)` and call `ZoneEngine.update(tracks)`.
 - **Only confirmed, currently-visible tracks drive membership.** Lost (occluded) tracks keep their last confirmed zone state; do not feed predicted boxes as if observed.
-- **Lost-track policy (decide and log):** `ZoneEngine.remove_track` currently emits an `exit` for every zone the track was confirmed in. That is wrong for a pallet that was merely occluded or whose ID switched. Options: (a) when a track expires inside a zone, emit the exit only after a long timeout and mark the event as `lost`; (b) never emit an exit on expiry, only mark the visit as open; (c) emit and later reconcile. Pick one, test it against the golden fixtures, and add the new behaviour to `tests/golden`.
+- **Lost-track policy (decide and log):** `ZoneEngine.remove_track` currently emits an `exit` for every zone the track was confirmed in. That is wrong for a pallet that was merely occluded or whose ID switched. Options: (a) when a track expires inside a zone, emit the exit only after a long timeout and mark the event as `lost`; (b) never emit an exit on expiry, only mark the visit as open; (c) emit and later reconcile. Pick one, test it against the golden fixtures, and add the new behaviour to `packages/palletvision-zones/tests/golden`.
 - Events are created with `source="model"` through `EventFactory`.
 
 ### Step K11. Tracker tests
 - **Unit:** Kalman (K2), IoU/assignment (K3), lifecycle transitions (New → Tracked → Lost → Removed), type vote (K7).
-- **Golden JSON fixtures** in `tests/golden/tracker/`, same style as the zone fixtures: per-frame detections in, expected `(frame, track_id, box≈)` out, hand-verified. Scenarios: single object moving; two objects crossing paths; a 1-second occlusion gap (ID preserved); a stationary object then moving; a low-score detection recovered by the second round (the ByteTrack case); a one-frame false positive never confirmed; a track expiring after `max_time_lost`.
+- **Golden JSON fixtures** in `packages/palletvision-track/tests/golden/`, same style as the zone fixtures: per-frame detections in, expected `(frame, track_id, box≈)` out, hand-verified. Scenarios: single object moving; two objects crossing paths; a 1-second occlusion gap (ID preserved); a stationary object then moving; a low-score detection recovered by the second round (the ByteTrack case); a one-frame false positive never confirmed; a track expiring after `max_time_lost`.
 - **Synthetic generator:** boxes with random linear motion, Gaussian jitter, random miss rate (10–30%), random false positives, scripted occlusions. Assert IDs switches == 0 on clean scenarios and a bounded count on noisy ones.
 - **Metrics on real clips** (once HMGMA clips with ID labels exist): export tracks in MOT format (`frame, id, x, y, w, h, conf, -1, -1, -1`) and score with **TrackEval** (HOTA, IDF1, MOTA, ID switches). The product metric is ID switches per minute and dwell-time error (`design.md`).
 
@@ -625,7 +625,7 @@ Log at least: class mapping, α/β, loss gains, activation for distances, detach
 - Muon optimiser notes (K. Jordan): search "Muon optimizer" blog and repository (MIT).
 - Ultralytics public docs (documentation pages only, not source): YOLO26 model page and the training/augmentation settings pages, for the default hyperparameters tagged [D]/[C] above.
 - LOCO: github.com/tum-fml/loco. SORDI: sordi.ai (access and licence not verified).
-- Repo: `docs/design.md`, `contracts/model_io.yaml`, `tests/golden/zones`.
+- Repo: `docs/design.md`, `contracts/model_io.yaml`, `packages/palletvision-zones/tests/golden`.
 
 ## 13. Suggested build order (commits)
 1. M1 config → M2 conv → M3 blocks → M4 SPPF/attention → M5 backbone → M6 neck (each with tests).
