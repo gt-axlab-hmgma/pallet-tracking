@@ -98,6 +98,7 @@ def train(
     alpha_init: float = 0.8,
     alpha_final: float = 0.1,
     alpha_decay_steps: int | None = None,
+    allow_epoch_extension: bool = False,
     ema: bool = False,
     ema_decay: float = 0.9999,
     ema_tau: float = 2000.0,
@@ -123,7 +124,9 @@ def train(
 
     ``resume`` is a checkpoint to continue from. Weights, optimiser and every random number
     generator are restored, so the resumed run follows the curve an uninterrupted one would. It
-    needs the same ``epochs`` (the one-to-many weight depends on it).
+    needs the same ``epochs`` by default. ``allow_epoch_extension`` explicitly permits a
+    larger total when the saved fixed-step loss schedule, batch size and constant learning
+    rate are retained. This continues the original schedule and optimiser history.
 
     Optimiser: ``optimizer_name`` is ``musgd`` (YOLO26's: SGD plus a Muon update on the
     convolution weights, mixed with weights ``muon`` and ``sgd``), ``sgd`` or ``adamw``, with
@@ -212,12 +215,29 @@ def train(
     done_epochs, steps, best_metric = 0, 0, None
     if resume is not None:
         resumed = load_checkpoint(Path(resume), model, optimizer, averaged)
-        if resumed.epochs != epochs:
+        extending = resumed.epochs != epochs and allow_epoch_extension and epochs > resumed.epochs
+        if resumed.epochs != epochs and not extending:
             raise ValueError(
                 f"{resume} was started for {resumed.epochs} epochs but this run asks for {epochs}; "
                 "resume with the same train.epochs"
             )
+        if extending:
+            old_train = resumed.config.get("train", {})
+            if (
+                alpha_decay_steps is None
+                or alpha_schedule != "step"
+                or old_train.get("alpha_decay_steps") != alpha_decay_steps
+            ):
+                raise ValueError("Epoch extension requires the saved fixed-step loss schedule")
+            if warmup_epochs != 0 or lr_final != 1.0:
+                raise ValueError("Epoch extension requires a constant learning rate without warmup")
+            if old_train.get("lr") != lr or old_train.get("batch_size") != batch_size:
+                raise ValueError(
+                    "Epoch extension must retain the saved learning rate and batch size"
+                )
         done_epochs, steps, best_metric = resumed.epoch, resumed.steps, resumed.best_metric
+        if best.exists():
+            result.best = best
         if main:
             print(f"resumed from {resume}: {done_epochs}/{epochs} epochs done, step {steps}")
     train_model: DistributedDataParallel | None = None
