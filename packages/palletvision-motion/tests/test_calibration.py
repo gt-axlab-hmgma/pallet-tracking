@@ -22,7 +22,7 @@ def test_environment_excludes_all_carrier_and_vehicle_labels() -> None:
         props=[dict(vehicleId=7)],
     )
     extracted = Environment.from_frame(frame)
-    assert set(vars(extracted)) == {"width", "height", "camera", "zones"}
+    assert set(vars(extracted)) == {"width", "height", "camera", "zones", "metric"}
 
 
 def test_train_only_estimator_learns_known_offsets() -> None:

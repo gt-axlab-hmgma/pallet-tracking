@@ -44,6 +44,8 @@ class FastPassageEngine(PassageEngine):
             return
         floor = self.environment.floor(centres[[0, -1]])
         speed = float(np.linalg.norm(floor[1] - floor[0]) / span)
+        if not self.environment.metric:
+            speed = net / (scale * span)
         if not 0.15 <= speed <= 12:
             return
         velocity = delta / span
