@@ -1,3 +1,6 @@
+[tool.uv]
+constraint-dependencies = ["setuptools>=84.1.0; sys_platform != 'win32'"]
+
 [tool.uv.workspace]
 members = ["packages/palletvision-*"]
 
