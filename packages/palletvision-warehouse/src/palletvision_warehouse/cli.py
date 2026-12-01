@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from palletvision_warehouse.artifacts import write_json
+from palletvision_warehouse.calibrate import fit_base
 from palletvision_warehouse.replay import load_events, replay
 from palletvision_warehouse.review import review
 from palletvision_warehouse.scoring import match_events
@@ -20,6 +21,12 @@ def main(argv: list[str] | None = None) -> None:
     values = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(prog="pv-warehouse")
     commands = parser.add_subparsers(dest="command", required=True)
+    fitter = commands.add_parser("fit-base", help="fit from original detector TRAIN worlds only")
+    fitter.add_argument("--manifest", type=Path, required=True)
+    fitter.add_argument("--out", type=Path, required=True)
+    fitter.add_argument("--fit-worlds", type=int, default=1800)
+    fitter.add_argument("--holdout-worlds", type=int, default=300)
+    fitter.add_argument("--seed", type=int, default=20261201)
     replayer = commands.add_parser(
         "replay", help="replay frozen tracks and video; fast mode is the default"
     )
@@ -51,7 +58,19 @@ def main(argv: list[str] | None = None) -> None:
     server.add_argument("run", type=Path)
     server.add_argument("--port", type=int, default=8090)
     args = parser.parse_args(values)
-    if args.command == "replay":
+    if args.command == "fit-base":
+        print(
+            json.dumps(
+                fit_base(
+                    args.manifest,
+                    args.out,
+                    fit_worlds=args.fit_worlds,
+                    holdout_worlds=args.holdout_worlds,
+                    seed=args.seed,
+                )
+            )
+        )
+    elif args.command == "replay":
         if args.detach:
             args.out.mkdir(parents=True, exist_ok=True)
             if any(args.out.iterdir()):
