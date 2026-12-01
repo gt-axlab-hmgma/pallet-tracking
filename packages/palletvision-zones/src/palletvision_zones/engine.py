@@ -1,26 +1,10 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Literal
 
 from palletvision_zones.config import Zone
 from palletvision_zones.geometry import Point, ground_point, point_in_polygon
-
-Box = tuple[float, float, float, float]
-
-
-@dataclass(frozen=True)
-class Track:
-    track_id: int
-    object_type: str
-    box: Box  # xyxy in image pixels
-
-
-@dataclass(frozen=True)
-class Transition:
-    event_type: Literal["enter", "exit"]
-    zone_id: str
-    track_id: int
-    object_type: str
+from palletvision_zones.types import Track as Track
+from palletvision_zones.types import Transition as Transition
 
 
 @dataclass
