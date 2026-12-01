@@ -7,6 +7,9 @@ license = "LicenseRef-Proprietary"
 classifiers = ["Private :: Do Not Upload"]
 dependencies = ["palletvision-motion", "scipy>=1.11"]
 
+[project.scripts]
+pv-warehouse = "palletvision_warehouse.cli:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
