@@ -9,7 +9,7 @@ from palletvision_demo.app import create_app
 from palletvision_demo.live.state import DemoState
 from palletvision_demo.live.stream import EventBus, sse_lines
 from palletvision_demo.settings import Settings
-from palletvision_zones.engine import Track
+from palletvision_zones.types import Track
 
 ZONE = {"id": "z", "polygon": [[0, 0], [200, 0], [200, 200], [0, 200]]}
 
@@ -23,8 +23,11 @@ def make_client(tmp_path: Path) -> TestClient:
 def test_events_endpoint_returns_recent_events_oldest_first(tmp_path: Path) -> None:
     c = make_client(tmp_path)
     state: DemoState = c.app.state.demo  # type: ignore[attr-defined]
-    state.apply_tracks([Track(1, "pallet_unknown", (50.0, 50.0, 90.0, 90.0))], [])
-    state.apply_tracks([Track(1, "pallet_unknown", (500.0, 500.0, 540.0, 540.0))], [])
+    # A visible pallet starts outside, crosses the zone, then leaves it.
+    for x in range(-40, 261, 5):
+        state.apply_tracks(
+            [Track(1, "pallet_unknown", (float(x - 10), 50.0, float(x + 10), 90.0))], []
+        )
     events = c.get("/api/events").json()["events"]
     assert [(e["event_type"], e["message"]) for e in events] == [
         ("enter", "object of type pallet_unknown joined zone z"),

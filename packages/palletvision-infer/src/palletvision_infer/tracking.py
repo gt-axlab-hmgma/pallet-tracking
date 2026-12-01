@@ -17,11 +17,12 @@ from palletvision_infer.detections import Detections, Detector
 from palletvision_infer.media.frame_source import FrameSource
 from palletvision_infer.media.overlay import draw
 from palletvision_motion.calibration import BaseEstimator, Environment
-from palletvision_motion.session import PassageSession, image_environment
+from palletvision_motion.engine import ZoneEngine
+from palletvision_motion.session import image_environment
 from palletvision_track.bytetrack import ByteTracker, TrackerConfig
 from palletvision_track.track import Track
 from palletvision_zones.config import ZoneConfig
-from palletvision_zones.engine import Transition
+from palletvision_zones.types import Transition
 
 CLASSES = ("pallet_type_a", "pallet_type_b", "pallet_type_c")
 
@@ -93,7 +94,7 @@ def run_tracked(
     )
     remembered: dict[int, int] = {}
     factory = EventFactory(device_id, camera_id, "model")
-    session: PassageSession | None = None
+    session: ZoneEngine | None = None
     writer: cv2.VideoWriter | None = None
     count = emitted = 0
     try:
@@ -110,13 +111,15 @@ def run_tracked(
                     )
                     if zone_config is not None and zone_config.image_size != (width, height):
                         raise ValueError("Zone configuration dimensions do not match the source")
-                    session = PassageSession(env, estimator, mode=mode, class_names=class_names)
+                    session = ZoneEngine.from_environment(
+                        env, estimator, mode=mode, class_names=class_names
+                    )
                 detected = detector.detect(frame.image)
                 if np.any(detected.classes < 0) or np.any(detected.classes >= len(class_names)):
                     raise ValueError("Model class IDs exceed the configured event class mapping")
                 seen = tracker.update(count + 1, detected.boxes, detected.scores)
                 rows = tracked_rows(seen, detected, remembered)
-                events = session.update(rows, frame.timestamp_s, frame.image)
+                events = session.update_rows(rows, frame.timestamp_s, frame.image)
                 for event in events:
                     transition = Transition(
                         event["event_type"],
@@ -163,7 +166,7 @@ def run_tracked(
             camera_id=camera_id,
             positioning="learned-base" if estimator else "box-bottom",
             metric_calibration=environment is not None,
-            unresolved_at_cutoff=len(session.engine.pending) if session else 0,
+            unresolved_at_cutoff=session.pending_count if session else 0,
         )
     finally:
         if writer is not None:
