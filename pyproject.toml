@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/palletvision-*"]
 
 # On Windows the default PyPI torch is CPU-only, so take the CUDA 12.8 build from PyTorch's own
 # index (RTX 50-series needs CUDA 12.8 or newer). Linux's PyPI torch is already a CUDA build and

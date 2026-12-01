@@ -90,7 +90,7 @@ The existing pipeline stays as is: `decode` + `OnnxRuntimeBackend`/`TorchBackend
 | `palletvision-track` (new, numpy + scipy) | `kalman.py`, `matching.py`, `bytetrack.py`, `votes.py` | No torch. Written so it can be ported to C++ later |
 | `palletvision-pipeline` (new) | `run.py` (`pv-run`) | Depends on infer, track, zones, events |
 | `configs/` | `model/yolo26n.yaml`, `data/loco.yaml`, `data/sordi.yaml`, `data/loco_sordi.yaml`, `train/stage1_pallet.yaml`, `track/bytetrack.yaml` | Hydra groups |
-| `packages/palletvision-{zones,track}/tests/golden/` | `tracker/*.json` | Language-neutral tracker fixtures, same style as `packages/palletvision-zones/tests/golden` |
+| `packages/palletvision-{zones,track}/tests/golden/` | `tracker/*.json` | Language-neutral tracker fixtures, same style as `packages/palletvision-motion/tests/golden` |
 
 ---
 
@@ -548,7 +548,7 @@ Tracker.reset()
 1. **Long lost buffer** (K5) because pallets sit still and reappear in the same place.
 2. **Stationary handling:** if a track's recent displacement is below a small threshold for several frames, zero its velocity so the prediction does not drift while it is occluded; resume normal velocity when it moves again.
 3. **Reappear-at-same-spot merge:** when a new track starts within a short window and within IoU ≥ ~0.5 of a recently removed track's last box, reuse the old ID (cheap ID-switch repair) [design.md].
-4. **Min hits before events** (K5) and **hysteresis** in the zone engine both suppress flicker; tune them together.
+4. **Min hits before events** (K5) and **boundary confirmation** in the zone engine both suppress flicker; tune them together.
 
 ### Step K9. Optional upgrade: OC-SORT ideas [P: OC-SORT]
 Add only if ID switches after occlusion are a measured problem.
@@ -557,9 +557,9 @@ Add only if ID switches after occlusion are a measured problem.
 - **OCM (observation-centric momentum):** add a cost term for direction consistency, computed from observations separated by a few frames rather than from the filter's velocity.
 
 ### Step K10. Integration with the zone engine
-- Map each output track to the existing `Track(track_id, object_type, box)` and call `ZoneEngine.update(tracks)`.
+- Map each output track to the existing `Track(track_id, object_type, box)` and call `ZoneEngine.update(tracks, seconds, image)`.
 - **Only confirmed, currently-visible tracks drive membership.** Lost (occluded) tracks keep their last confirmed zone state; do not feed predicted boxes as if observed.
-- **Lost-track policy (decide and log):** `ZoneEngine.remove_track` currently emits an `exit` for every zone the track was confirmed in. That is wrong for a pallet that was merely occluded or whose ID switched. Options: (a) when a track expires inside a zone, emit the exit only after a long timeout and mark the event as `lost`; (b) never emit an exit on expiry, only mark the visit as open; (c) emit and later reconcile. Pick one, test it against the golden fixtures, and add the new behaviour to `packages/palletvision-zones/tests/golden`.
+- **Lost-track policy (implemented):** the replacement engine never treats tracker retirement as a physical exit. Observe the remaining tracks, retaining brief passage history; missing states expire silently. `reset()` clears source history without fabricated movements. The old `remove_track` event API is removed. Replacement fixtures live in `packages/palletvision-motion/tests/golden`.
 - Events are created with `source="model"` through `EventFactory`.
 
 ### Step K11. Tracker tests
@@ -625,7 +625,7 @@ Log at least: class mapping, α/β, loss gains, activation for distances, detach
 - Muon optimiser notes (K. Jordan): search "Muon optimizer" blog and repository (MIT).
 - Ultralytics public docs (documentation pages only, not source): YOLO26 model page and the training/augmentation settings pages, for the default hyperparameters tagged [D]/[C] above.
 - LOCO: github.com/tum-fml/loco. SORDI: sordi.ai (access and licence not verified).
-- Repo: `docs/design.md`, `contracts/model_io.yaml`, `packages/palletvision-zones/tests/golden`.
+- Repo: `docs/design.md`, `contracts/model_io.yaml`, `packages/palletvision-motion/tests/golden`.
 
 ## 13. Suggested build order (commits)
 1. M1 config → M2 conv → M3 blocks → M4 SPPF/attention → M5 backbone → M6 neck (each with tests).

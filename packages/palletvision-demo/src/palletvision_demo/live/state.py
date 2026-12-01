@@ -196,7 +196,7 @@ class DemoState:
         seconds: float | None = None,
         image: np.ndarray | None = None,
     ) -> Result:
-        """Observe movement; missing tracks never establish a crossing in fast mode."""
+        """Observe movement; missing tracks never establish a physical crossing."""
         with self.lock:
             self.objects = {
                 t.track_id: TrackedBox(t.track_id, t.box, t.object_type) for t in tracks
@@ -205,7 +205,7 @@ class DemoState:
             return self._emit(transitions)
 
     def clear_tracks(self) -> Result:
-        """Reset source history without fabricating movements in fast mode."""
+        """Reset source history without fabricating movement events."""
         with self.lock:
             self.engine.reset()
             self.objects = {}

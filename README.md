@@ -106,19 +106,19 @@ You can also start the API already playing something: `--source data/infer/clip.
 ### Walkthrough
 
 1. In **Source**, choose **Video clip** and pick a file from your computer, or **Camera** and connect one (see below). The video plays behind the zones, and a box with an id follows every pallet. The dot at the bottom centre of a box is the point the zones test; it turns green inside a zone.
-2. Click **Draw zone** (or press `Z`). Click the corners of a floor area one by one. Use as many corners as the outline needs, so slanted or L-shaped areas are fine. Click the first point or press `Enter` to close it. You can draw zones before loading a source, on the placeholder frame, but a zone is drawn in the pixels of the current frame, so load the source first if you can.
+2. Click **Draw zone** (or press `Z`). Click the corners of a floor area one by one. Use as many corners as the outline needs, so slanted or L-shaped areas are fine. Click the first point or press `Enter` to close it. Load the source before drawing zones. Zones use image pixels; changing the source resolution suspends their use until they are redrawn for that resolution.
    Or click **Auto-detect zones** to have the painted floor lines found for you. The proposed zones show dashed on the frame; **Add** keeps them as normal zones (nothing is saved before that) and **Discard** drops them. Then drag corners, rename or delete them like any zone, and draw any bay it missed. It finds the paint color from the frame by itself (any color; it keeps the one that forms bays). If it finds nothing, click **Pick line color** and then click on a painted line: the color, and how pale or dark it looks, is read from that spot, which works for any camera or lighting. It looks at the first frame of the source, and needs a base line with at least two walls standing on it, so treat the result as a starting point. It is tuned on generated footage only, so check it on your own camera.
 3. Watch the **Event log** on the right. When a pallet's dot crosses a zone edge it shows `object of type pallet_unknown joined zone zone_1` or `... left zone zone_1`.
-4. Draw a zone around a pallet that is already there, or reshape a zone under one: events are logged for that too.
+4. Draw or reshape zones as needed. Configuration edits and pallets already inside a zone do not create movement events; an observed crossing is required.
 
 ### Video and camera sources
 
-- **Video clip:** the file is sent to the API (which runs on your machine) and saved under `runs/demo/uploads/` (git-ignored, never committed). The video loops; at each restart the tracker and all open visits are reset, so exit events are logged. `--no-loop` stops at the end.
+- **Video clip:** the file is sent to the API (which runs on your machine) and saved under `runs/demo/uploads/` (git-ignored, never committed). The video loops; each restart clears tracker and passage evidence without creating exit events. `--no-loop` stops at the end.
 - **Camera:** type an index (`0` is the first camera on the machine running the API; macOS asks the terminal for camera permission the first time) or an `rtsp://` / `http(s)://` stream URL. Only indexes and stream URLs are accepted, never file paths, and a password in a URL is never shown or logged.
-- **Stop** removes the source: pallets still inside a zone exit it.
-- **A hidden pallet keeps its zone.** Only pallets seen in the current frame move through zones. A pallet hidden behind a forklift stays "inside" until the tracker gives up on it, `--lost-seconds` after it was last seen, and only then is an exit logged.
+- **Stop** removes the source and clears observations without generating movement events.
+- **Occlusion does not prove an exit.** Short passage history bridges brief gaps. A long absence expires as uncertain state without an exit; `--lost-seconds` controls tracker identity retention, not zone-event generation.
 - **IDs are not appearance-based.** Tracking is by box overlap and motion only, so two pallets that cross paths can swap ids, and a pallet hidden longer than `--lost-seconds` comes back with a new one.
-- **One class for now.** Every pallet is `pallet_unknown`; class voting is not built yet.
+- **Declare the model classes.** A single-class model defaults to `pallet_unknown`. For the warehouse model use `--classes pallet_type_a pallet_type_b pallet_type_c`; the engine maintains class history through brief label changes.
 
 ### Controls
 
@@ -147,8 +147,11 @@ uv run pv-demo --sink postgres --camera-id cam01 --device-id nano-01
 | `--sink` | `jsonl` | Where events go: `jsonl` (a file), `postgres` (events and zone versions), `outbox` (local queue for `pv-sync`) or `stdout`. |
 | `--weights` | none | ONNX model. Needed to play a video or camera. |
 | `--source` | none | Start on this video file, camera index or stream URL. Otherwise choose one in the UI. |
-| `--fps` | `10` | Frames per second the detector and tracker run at (a file is thinned to this). |
-| `--conf` | `0.1` | Lowest detection score kept. ByteTrack's second round uses low scores, so this is lower than the `0.25` of `pv-infer`. |
+| `--fps` | `15` | Frames per second the detector and tracker run at (a file is thinned to this). |
+| `--conf` | `0.1` | Lowest detection score retained for tracking. The frozen warehouse recipe uses `--conf 0.05`. |
+| `--event-mode` | `fast` | Fast or longer confirmed passage evidence, using the same engine. |
+| `--classes` | `pallet_unknown` | Class names in model output-ID order. |
+| `--calibration`, `--base-estimator` | none | Optional metric camera environment and train-only base model. |
 | `--lost-seconds` | `5` | How long a hidden pallet keeps its id. |
 | `--no-loop` | loop | Stop at the end of a video instead of restarting. |
 | `--upload-dir` | `runs/demo/uploads` | Where videos sent from the UI are kept. |
@@ -157,7 +160,6 @@ uv run pv-demo --sink postgres --camera-id cam01 --device-id nano-01
 | `--jsonl` | `runs/demo/events.jsonl` | File used by `--sink jsonl`. |
 | `--outbox` | `runs/outbox.db` | Queue file used by `--sink outbox`. |
 | `--db-url` | from `.env` | Postgres URL for `--sink postgres`. |
-| `--hysteresis` | `1` | Consecutive frames needed to confirm a move. `1` reacts instantly; real video would use about `3` so one noisy frame cannot create events. |
 | `--host`, `--port` | `127.0.0.1`, `8000` | Where the API listens. If you change the port, start the UI with `PV_API_URL=http://127.0.0.1:<port>`. |
 
 If Postgres is down while using `--sink postgres`, tracking keeps working and the event log shows a "not stored" warning, but those events are lost. To avoid losing events, use `--sink outbox` and run `pv-sync` (below).
@@ -431,7 +433,7 @@ uv run pv-infer --source 0 --weights runs/export/model.onnx --size 64 --show
 | `--source` | required | Video path, or a camera index (`0` is the laptop webcam). |
 | `--weights` | none | ONNX model. Omit to use the dummy detector, which draws a fixed box and only checks the video plumbing. |
 | `--out` | none | Save the annotated video here. |
-| `--fps` | `10` | Process this many frames per second (extra frames are skipped). |
+| `--fps` | `15` | Process this many frames per second (extra frames are skipped). |
 | `--conf` | `0.25` | Drop detections below this confidence. |
 | `--size` | `640` | Model input size. |
 | `--show` | off | Show a live window. |
@@ -471,7 +473,7 @@ On macOS, grant camera access to your terminal (System Settings > Privacy & Secu
 | `apps/demo-ui` | The browser UI (Next.js). |
 | `contracts/` | Model I/O, class lists, and the zone and event schemas shared by every runtime. |
 | `configs/` | Hydra training configs. |
-| `packages/palletvision-{zones,track}/tests/golden/` | Language-neutral zone fixtures. The future C++ engine must reproduce them. |
+| `packages/palletvision-{motion,track}/tests/golden/` | Language-neutral zone fixtures. The future C++ engine must reproduce them. |
 | `data/` | Local datasets and videos. Git-ignored. |
 | `docs/design.md` | Design document. |
 | `docs/post-inference.md` | Plain-language diagrams of what happens after detection. |
@@ -508,3 +510,12 @@ cd apps/demo-ui && npm run format:check && npm run lint && npm test && npm run b
 ```
 
 CI runs the same checks, with a Postgres service, on every push and pull request. Commits are small and conventional (`feat:`, `fix:`, `build:`, `chore:`, `docs:`, `test:`, `ci:`, `style:`) so each is easy to revert.
+
+## Synthetic warehouse movement logging
+
+The new `ZoneEngine` replaces the original zone-event implementation in the demo,
+video inference and replay. Fast is its default confirmation setting; the old engine
+and legacy selector are removed.
+See [the warehouse workflow](docs/warehouse-workflow.md) for calibration, tracking,
+event replay, scoring and artifact provenance. The Unity generator is maintained
+in the separate private `gt-axlab-hmgma/warehouse-scene-generator` repository.
