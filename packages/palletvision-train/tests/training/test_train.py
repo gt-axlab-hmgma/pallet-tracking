@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any, TypedDict
 
 import numpy as np
 import pytest
@@ -102,6 +103,87 @@ def test_the_weights_actually_change(tmp_path: Path) -> None:
         batch_size=4,
     )
     assert not torch.equal(before, next(model.backbone.parameters()).detach().cpu())
+
+
+def test_fixed_step_alpha_is_independent_of_dataset_epoch_length(tmp_path: Path) -> None:
+    runs = []
+    for count, epochs in ((8, 4), (16, 2)):
+        runs.append(
+            train(
+                small_model(),
+                synthetic(count),
+                epochs=epochs,
+                batch_size=4,
+                lr=1e-3,
+                device="cpu",
+                output_dir=tmp_path / str(count),
+                alpha_schedule="step",
+                alpha_init=0.5,
+                alpha_final=0.1,
+                alpha_decay_steps=6,
+            )
+        )
+    expected = [progressive_alpha(step / 6, 2, 0.5, 0.1) for step in range(8)]
+    assert runs[0].alphas == pytest.approx(expected)
+    assert runs[1].alphas == pytest.approx(expected)
+
+
+class ContinuationOptions(TypedDict):
+    device: str
+    batch_size: int
+    lr: float
+    alpha_schedule: str
+    alpha_init: float
+    alpha_final: float
+    alpha_decay_steps: int
+    ema: bool
+    ema_decay: float
+    ema_tau: float
+    config: dict[str, Any]
+
+
+def test_epoch_extension_preserves_optimizer_ema_and_update_history(tmp_path: Path) -> None:
+    options: ContinuationOptions = dict(
+        device="cpu",
+        batch_size=4,
+        lr=1e-3,
+        alpha_schedule="step",
+        alpha_init=0.5,
+        alpha_final=0.1,
+        alpha_decay_steps=6,
+        ema=True,
+        ema_decay=0.99,
+        ema_tau=50,
+        config={"train": {"alpha_decay_steps": 6, "lr": 1e-3, "batch_size": 4}},
+    )
+    full = train(small_model(), synthetic(), epochs=3, output_dir=tmp_path / "full", **options)
+    first = train(small_model(), synthetic(), epochs=1, output_dir=tmp_path / "first", **options)
+    with pytest.raises(ValueError, match="started for"):
+        train(
+            small_model(),
+            synthetic(),
+            epochs=3,
+            output_dir=tmp_path / "blocked",
+            resume=first.checkpoint,
+            **options,
+        )
+    continued = train(
+        small_model(7),
+        synthetic(),
+        epochs=3,
+        output_dir=tmp_path / "continued",
+        resume=first.checkpoint,
+        allow_epoch_extension=True,
+        **options,
+    )
+    actual = torch.load(continued.checkpoint, map_location="cpu", weights_only=True)
+    expected = torch.load(full.checkpoint, map_location="cpu", weights_only=True)
+    assert continued.start_epoch == 1 and len(continued.losses) == 4
+    assert actual["steps"] == 6 and actual["epoch"] == 3 and actual["epochs"] == 3
+    assert actual["ema_updates"] == expected["ema_updates"] == 6
+    for key in ("model", "raw_model"):
+        for name in expected[key]:
+            torch.testing.assert_close(actual[key][name], expected[key][name], rtol=0, atol=0)
 
 
 def test_the_loss_falls_when_training_on_a_few_images(tmp_path: Path) -> None:
