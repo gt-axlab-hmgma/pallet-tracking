@@ -5,12 +5,13 @@ import time
 import numpy as np
 
 from palletvision_demo.live.frame import encode_jpeg, load_reference_frame
-from palletvision_demo.live.state import OBJECT_TYPE, DemoState
+from palletvision_demo.live.state import DemoState
 from palletvision_demo.settings import Settings
 from palletvision_infer.detections import Detector
 from palletvision_infer.media.frame_source import FrameSource
+from palletvision_infer.tracking import tracked_rows
 from palletvision_track.bytetrack import ByteTracker, TrackerConfig
-from palletvision_zones.engine import Track
+from palletvision_zones.types import Track
 
 CAMERA_URL = re.compile(r"^(rtsp|rtsps|http|https)://\S+$", re.IGNORECASE)
 CREDENTIALS = re.compile(r"(?<=://)[^/@\s]*@")
@@ -110,6 +111,7 @@ class LivePlayer:
         )
         while True:
             frame_id = 0
+            remembered: dict[int, int] = {}
             with FrameSource(source, fps=cfg.fps) as frames:
                 for frame in frames:
                     if stop.is_set():
@@ -118,10 +120,22 @@ class LivePlayer:
                     det = self._detector.detect(frame.image)
                     frame_id += 1
                     seen = tracker.update(frame_id, det.boxes, det.scores)
+                    rows = tracked_rows(seen, det, remembered)
+                    if any(
+                        r["class_id"] >= len(cfg.class_names) or r["class_id"] < 0 for r in rows
+                    ):
+                        raise ValueError("Model class IDs exceed --classes mapping")
                     self._state.apply_tracks(
-                        [Track(t.track_id, OBJECT_TYPE, _corners(t.box)) for t in seen],
+                        [
+                            Track(r["track_id"], cfg.class_names[r["class_id"]], tuple(r["xyxy"]))
+                            for r in rows
+                        ],
                         tracker.removed_ids,
+                        seconds=frame.timestamp_s,
+                        image=frame.image,
                     )
+                    for track_id in tracker.removed_ids:
+                        remembered.pop(track_id, None)
                     self._state.publish_frame(encode_jpeg(frame.image, quality=80))
                     # A file is read as fast as it decodes, so hold it to the target frame rate.
                     # A camera delivers in real time, and waiting would let its buffer go stale.

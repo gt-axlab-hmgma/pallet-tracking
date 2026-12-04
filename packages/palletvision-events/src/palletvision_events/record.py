@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from palletvision_zones.engine import Transition
+from palletvision_zones.types import Transition
 
 Source = Literal["model", "mock"]
 

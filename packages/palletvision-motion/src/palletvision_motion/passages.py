@@ -230,7 +230,8 @@ class PassageEngine(VisualMotionEngine):
                     member.depth = max(member.depth, depth)
                     member.candidate, member.observations = (None, 0)
                     continue
-                if depth <= self.passage.boundary_margin_metres or not moving:
+                margin = self.passage.boundary_margin_metres if self.environment.metric else 2.0
+                if depth <= margin or not moving:
                     member.candidate, member.observations = (None, 0)
                     continue
                 if member.candidate != inside:

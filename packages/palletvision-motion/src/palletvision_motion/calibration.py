@@ -17,6 +17,7 @@ class Environment:
     height: int
     camera: dict[str, Any]
     zones: list[dict[str, Any]]
+    metric: bool = True
 
     @classmethod
     def from_frame(cls, frame: Any) -> Environment:
@@ -33,6 +34,8 @@ class Environment:
         )
 
     def project(self, points: Any) -> np.ndarray:
+        if not self.metric:
+            return np.asarray(points, dtype=float).reshape(-1, 3)[:, [0, 2]]
         points = np.asarray(points, float).reshape(-1, 3)
         homogeneous = np.column_stack((points, np.ones(len(points))))
         view = np.asarray(self.camera["worldToCamera"]).reshape(4, 4)
@@ -44,6 +47,8 @@ class Environment:
         )
 
     def floor(self, points: Any) -> np.ndarray:
+        if not self.metric:
+            return np.asarray(points, dtype=float).reshape(-1, 2)
         matrix = np.asarray(self.camera["projection"]).reshape(4, 4) @ np.asarray(
             self.camera["worldToCamera"]
         ).reshape(4, 4)

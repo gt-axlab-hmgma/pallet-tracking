@@ -5,7 +5,7 @@ from pathlib import Path
 
 from palletvision_events.record import EventFactory, describe
 from palletvision_events.sinks import EventSink, JsonlSink, StdoutSink
-from palletvision_zones.engine import Transition
+from palletvision_zones.types import Transition
 
 T0 = datetime(2026, 10, 20, 14, 3, 11, tzinfo=UTC)
 

@@ -10,6 +10,7 @@ dependencies = [
   "palletvision-events",
   "palletvision-infer",
   "palletvision-track",
+  "palletvision-motion",
   "fastapi>=0.115",
   "uvicorn>=0.30",
 ]
@@ -29,3 +30,4 @@ palletvision-zones = { workspace = true }
 palletvision-events = { workspace = true }
 palletvision-infer = { workspace = true }
 palletvision-track = { workspace = true }
+palletvision-motion = { workspace = true }

@@ -9,7 +9,7 @@ from palletvision_demo.live.state import DemoState, Result
 from palletvision_demo.settings import Settings
 from palletvision_events.storage.zone_store import ZoneConfigStore
 from palletvision_zones.config import Zone, ZoneConfig
-from palletvision_zones.engine import Track
+from palletvision_zones.types import Track
 
 ZONE_A = {"id": "zone_a", "polygon": [[100, 100], [500, 120], [480, 400], [80, 380]]}
 ZONE_B = {"id": "zone_b", "polygon": [[700, 100], [1000, 100], [1000, 400], [700, 400]]}
@@ -28,9 +28,13 @@ def client(tmp_path: Path, db_url: str, sink: str = "postgres") -> TestClient:
 
 
 def track_into_a(c: TestClient) -> Result:
-    """One frame in which a tracked pallet stands inside zone_a."""
+    """A visible pallet crosses from outside to inside zone_a in default fast mode."""
     state: DemoState = c.app.state.demo  # type: ignore[attr-defined]
-    return state.apply_tracks([Track(1, "pallet_unknown", BOX_IN_A)], [])
+    result = Result([])
+    for centre in range(40, 291, 10):
+        box = (float(centre - 40), 260.0, float(centre + 40), 330.0)
+        result = state.apply_tracks([Track(1, "pallet_unknown", box)], [])
+    return result
 
 
 def rows(db_url: str, sql: str) -> list[tuple[Any, ...]]:

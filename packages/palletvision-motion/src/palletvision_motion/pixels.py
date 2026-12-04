@@ -24,7 +24,7 @@ class PixelMotionField:
         self,
         previous: np.ndarray | None,
         current: np.ndarray,
-        previous_boxes: list[Sequence[float]],
+        previous_boxes: Sequence[Sequence[float]],
         scale: float,
     ) -> None:
         self.scale = scale
