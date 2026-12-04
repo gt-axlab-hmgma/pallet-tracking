@@ -1,13 +1,14 @@
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 import yaml
 
-CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
+CONTRACTS = Path(__file__).resolve().parents[3] / "contracts"
 
 
-def load(name: str) -> dict:
-    return yaml.safe_load((CONTRACTS / name).read_text())
+def load(name: str) -> dict[str, Any]:
+    return cast(dict[str, Any], yaml.safe_load((CONTRACTS / name).read_text()))
 
 
 def test_classes_stage1_is_single_pallet_class() -> None:

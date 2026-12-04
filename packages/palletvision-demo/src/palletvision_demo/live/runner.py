@@ -84,7 +84,7 @@ class LivePlayer:
             self._thread = None
 
     def eject(self) -> None:
-        """Stop and forget the source: its tracks exit their zones."""
+        """Stop and forget the source without fabricating boundary crossings."""
         self.stop()
         self._state.clear_tracks()
         self._state.clear_source()

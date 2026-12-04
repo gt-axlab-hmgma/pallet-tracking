@@ -1,7 +1,7 @@
 [project]
 name = "palletvision-zones"
 version = "0.1.0"
-description = "Zone geometry and enter/exit event engine. Plain Python, written to be ported to C++."
+description = "Shared zone geometry, configuration and track/event contracts."
 requires-python = ">=3.11"
 license = "LicenseRef-Proprietary"
 classifiers = ["Private :: Do Not Upload"]

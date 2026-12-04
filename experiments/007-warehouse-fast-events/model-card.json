@@ -1,0 +1,39 @@
+{
+  "counts": {
+    "train": 25000,
+    "val": 4167,
+    "test": 4167
+  },
+  "annotations_sha256": {
+    "train": "0163d015bd7e83b9948b56f80de97ae1d44b92217332b37660c6b7981b5ba5e5",
+    "val": "9face3df45931289a2e655f577a9db6d3a5c224ffc4635d1962487633b81583a",
+    "test": "30ae6894cfdb1147ede8878cb2e904577d602fb6f5f6254817f100030303b508"
+  },
+  "initializer_sha256": "d3528398c391dae9e270009d0b730abf67faf00d7306c3453f5cd2aace964500",
+  "parent_sha256": "457f67440529ae89bced63631c9f91185a55f7e4c0b04d347a7184a60de756f9",
+  "target_epochs": 20,
+  "batch_size": 8,
+  "size": 960,
+  "lr": 0.0003,
+  "seed": 2026,
+  "alpha_decay_steps": 11250,
+  "target_steps": 62500,
+  "name": "warehouse-25k-20epochs",
+  "classes": [
+    "pallet_type_a",
+    "pallet_type_b",
+    "pallet_type_c"
+  ],
+  "checkpoint_sha256": "c342b98860f20573a8e7803e38be038aa95e16f3725f76eda3e24efa943c1a6d",
+  "validation_map50_95": 0.8642144947173573,
+  "test_map50_95": 0.86283,
+  "real_transfer_validated": false,
+  "artifacts_committed": false,
+  "limitations": [
+    "Single seed",
+    "Reviewed synthetic benchmark",
+    "No measured real-site transfer",
+    "Best checkpoint selected by validation within the 20-epoch run"
+  ],
+  "base_estimator_sha256": "28eca608b2bffdaa132c527f1a76cce48a918308f10dce1f850e913d0ad84d34"
+}
