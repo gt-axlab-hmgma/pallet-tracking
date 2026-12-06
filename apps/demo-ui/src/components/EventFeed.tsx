@@ -38,8 +38,8 @@ export function EventFeed({ events, sink, sinkError, configError }: Props) {
       {configError && (
         <p role="alert" className="border-b border-line bg-accent-soft px-3 py-2 text-text">
           <strong className="font-semibold">Zones not saved.</strong> They apply for this session,
-          but the database could not store them. Start Postgres, then save the zones again or move a
-          box. {configError}
+          but could not be stored. Check the zone-file path and permissions, or the database if you
+          selected it, then save the zones again. {configError}
         </p>
       )}
       {sinkError && (

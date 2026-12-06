@@ -44,7 +44,7 @@ class Result:
 
     events: list[dict[str, Any]]
     sink_error: str | None = None
-    config_error: str | None = None  # the zone version could not be stored in the database
+    config_error: str | None = None  # the zone version could not be saved
 
 
 class DemoState:
@@ -89,7 +89,7 @@ class DemoState:
         )
 
     def _load_or_empty(self) -> ZoneConfig:
-        """Zones live in the database. Without it they exist for this session only."""
+        """Load persisted local/DB zones; explicit session-only callers keep no file."""
         empty = ZoneConfig(self.settings.camera_id, self.image_size, ())
         if self.config_store is None:
             self.warnings.append(
@@ -99,10 +99,15 @@ class DemoState:
             return empty
         config, error = self.config_store.load_latest(self.settings.camera_id)
         if error:
-            self.warnings.append(
-                "Postgres is not reachable, so saved zones could not be loaded and new zones "
-                "will not be saved until it is."
-            )
+            if self.settings.zone_file is not None:
+                self.warnings.append(
+                    f"Saved zones could not be loaded: {error}. Fix the zone file before saving."
+                )
+            else:
+                self.warnings.append(
+                    "Postgres is not reachable, so saved zones could not be loaded and new zones "
+                    "will not be saved until it is."
+                )
             return empty
         return config or empty
 
@@ -137,7 +142,7 @@ class DemoState:
     def replace_zones(self, raw_zones: list[dict[str, Any]]) -> Result:
         """Validate and save a new zone list (new config version). Raises ZoneInputError."""
         with self.lock:
-            # Continue numbering from the database so a version never collides with an old one.
+            # Continue numbering from storage so a version never collides with an old one.
             stored = (
                 self.config_store.latest_version(self.settings.camera_id)
                 if self.config_store
@@ -160,7 +165,7 @@ class DemoState:
 
     def _emit(self, transitions: list[Transition], store_config: bool = False) -> Result:
         events = [self.factory.make(t) for t in transitions]
-        # The zone version an event refers to must be in the database before the event is.
+        # Persist the referenced zone version before writing its event record.
         config_error = None
         if self.config_store and (events or store_config):
             config_error = self.config_store.ensure(self.config)

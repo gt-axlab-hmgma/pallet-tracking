@@ -27,3 +27,4 @@ class Settings:
 
     event_mode: Literal["fast", "confirmed"] = "fast"
     class_names: tuple[str, ...] = ("pallet_unknown",)
+    zone_file: Path | None = None  # CLI defaults to a per-camera local file; None is session-only.

@@ -1,6 +1,7 @@
 import argparse
 from collections.abc import Sequence
 from pathlib import Path
+from urllib.parse import quote
 
 import uvicorn
 
@@ -35,9 +36,19 @@ def main(argv: Sequence[str] | None = None) -> None:
     live.add_argument("--no-loop", action="store_true", help="stop at the end of the video")
     live.add_argument("--event-mode", choices=("fast", "confirmed"), default="fast")
     live.add_argument("--classes", nargs="+", default=["pallet_unknown"])
+    live.add_argument(
+        "--zones",
+        type=Path,
+        help="local image-zone file; default: runs/demo/zones/<camera-id>.yaml",
+    )
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     args = p.parse_args(argv)
+    if args.zones is not None and args.sink == "postgres":
+        p.error("Use --zones for local storage or --sink postgres for database storage")
+    zone_file = args.zones
+    if zone_file is None and args.sink != "postgres":
+        zone_file = Path("runs/demo/zones") / f"{quote(args.camera_id, safe='')}.yaml"
     settings = Settings(
         camera_id=args.camera_id,
         device_id=args.device_id,
@@ -54,5 +65,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         loop=not args.no_loop,
         event_mode=args.event_mode,
         class_names=tuple(args.classes),
+        zone_file=zone_file,
     )
     uvicorn.run(create_app(settings), host=args.host, port=args.port)
