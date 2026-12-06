@@ -7,7 +7,7 @@ import psycopg
 
 from palletvision_events.record import EventFactory, ZoneEvent
 from palletvision_events.sinks_postgres import PostgresSink
-from palletvision_zones.engine import Transition
+from palletvision_zones.types import Transition
 
 T0 = datetime.now(UTC).replace(microsecond=0) - timedelta(hours=2)
 

@@ -4,15 +4,12 @@ from __future__ import annotations
 
 import dataclasses
 import json
-from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 import cv2
 
-from palletvision_motion.fast import FastPassageEngine
-from palletvision_motion.passages import PassageConfig
-from palletvision_motion.pixels import PixelMotionField
+from palletvision_motion.engine import ZoneEngine
 from palletvision_warehouse.artifacts import fingerprint, read_json, verify_inputs, write_json
 from palletvision_warehouse.inputs import load_geometry
 
@@ -34,7 +31,8 @@ def replay(
     # Exclusive creation prevents two launchers from claiming the same output.
     with (out / "plan.json").open("x") as reservation:
         reservation.write("{}\n")
-    config = (PassageConfig if mode == "fast" else PassageConfig.confirmed)()
+    engine = ZoneEngine.from_geometry(geometry, mode=mode)
+    config = engine.session.config
     paths = [tracks, video, zones]
     inputs = fingerprint(paths)
     write_json(
@@ -47,17 +45,13 @@ def replay(
             inputs_sha256=inputs,
             video=str(video.resolve()),
             tracks=str(tracks.resolve()),
-            note="Only predictions, video pixels and supplied zone geometry enter the logger.",
+            note="Only predictions, video pixels and drawn image zones enter the logger.",
         ),
     )
-    engine = FastPassageEngine(geometry, config)
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         write_json(out / "status.json", dict(phase="failed", error="Cannot open video"))
         raise ValueError("Cannot open source video")
-    previous = None
-    previous_boxes: list[Sequence[float]] = []
-    scale = 640 / max(geometry.width, geometry.height)
     frames = events_count = 0
     cv2.setNumThreads(2)
     try:
@@ -71,12 +65,7 @@ def replay(
                     raise ValueError("Video ended before the saved track sequence")
                 if image.shape[:2] != (geometry.height, geometry.width):
                     raise ValueError("Video dimensions do not match the saved zones")
-                gray = cv2.cvtColor(
-                    cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA),
-                    cv2.COLOR_BGR2GRAY,
-                )
-                field = PixelMotionField(previous, gray, previous_boxes, scale)
-                events = engine.update(row["tracks"], row["time_seconds"], field)
+                events = engine.update_rows(row["tracks"], row["time_seconds"], image)
                 for event in events:
                     event["frame_index"] = index
                 target.write(
@@ -86,7 +75,6 @@ def replay(
                     )
                     + "\n"
                 )
-                previous, previous_boxes = gray, [r["xyxy"] for r in row["tracks"]]
                 frames += 1
                 events_count += len(events)
                 if frames % 300 == 0:
@@ -105,7 +93,7 @@ def replay(
             coordinate_space="image-pixels",
             frames=frames,
             events=events_count,
-            unresolved_at_cutoff=len(engine.pending),
+            unresolved_at_cutoff=engine.pending_count,
             diagnostics=dict(engine.diagnostics),
             inputs_verified=True,
         )
