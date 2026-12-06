@@ -13,7 +13,7 @@ from palletvision_demo.live.runner import camera_label, parse_camera, redact, so
 from palletvision_demo.live.state import DemoState
 from palletvision_demo.settings import Settings
 from palletvision_infer.detections import Detections
-from palletvision_zones.engine import Track
+from palletvision_zones.types import Track
 
 RIGHT_HALF = [{"id": "right", "polygon": [[160, 0], [320, 0], [320, 240], [160, 240]]}]
 
@@ -70,6 +70,7 @@ def upload(c: TestClient, path: Path, name: str | None = None) -> Response:
 def test_uploading_a_video_plays_it_and_logs_the_zone_crossing(tmp_path: Path) -> None:
     app = create_app(settings(tmp_path), Scripted())
     state: DemoState = app.state.demo
+    state.set_reference(np.zeros((240, 320, 3), np.uint8))
     state.replace_zones(RIGHT_HALF)
     c = TestClient(app)
     res = c.put(
@@ -95,6 +96,7 @@ def test_uploading_a_video_plays_it_and_logs_the_zone_crossing(tmp_path: Path) -
 def test_a_video_given_at_start_up_plays_without_the_ui(tmp_path: Path) -> None:
     video = make_video(tmp_path / "start.mp4")
     app = create_app(settings(tmp_path, source=str(video)), Scripted())
+    app.state.demo.set_reference(np.zeros((240, 320, 3), np.uint8))
     app.state.demo.replace_zones(RIGHT_HALF)
     with TestClient(app):
         finish(app)
@@ -134,12 +136,13 @@ def test_switching_sources_resets_tracks_and_warns_about_zones_on_another_size(
     assert snap["source"]["name"] == "b.mp4"
     assert any("320x240" in w and "160x120" in w for w in snap["warnings"])
     exits = [e for e in state.recent_events(20) if e["event_type"] == "exit"]
-    assert len(exits) == 1  # the first video's pallet left when the source changed
+    assert exits == []  # changing a source does not establish a physical exit
 
 
-def test_eject_stops_playing_and_exits_open_visits(tmp_path: Path) -> None:
+def test_eject_stops_playing_without_fabricating_exits(tmp_path: Path) -> None:
     app = create_app(settings(tmp_path), Scripted())
     state: DemoState = app.state.demo
+    state.set_reference(np.zeros((240, 320, 3), np.uint8))
     state.replace_zones(RIGHT_HALF)
     c = TestClient(app)
     upload(c, make_video(tmp_path / "a.mp4"))
@@ -147,7 +150,7 @@ def test_eject_stops_playing_and_exits_open_visits(tmp_path: Path) -> None:
     res = c.delete("/api/source")
     assert res.json()["source"] is None
     assert res.json()["objects"] == []
-    assert [e["event_type"] for e in state.recent_events(10)] == ["enter", "exit"]
+    assert [e["event_type"] for e in state.recent_events(10)] == ["enter"]
 
 
 def test_everything_needs_a_model(tmp_path: Path) -> None:
@@ -262,24 +265,45 @@ def test_wait_frame_times_out_when_nothing_new(tmp_path: Path) -> None:
     assert state.wait_frame(1, timeout=0.01) == (1, b"x")  # nothing newer: returns after waiting
 
 
-def test_a_track_the_tracker_gives_up_on_exits_its_zones(tmp_path: Path) -> None:
+def test_tracker_retirement_and_source_reset_never_create_movements(tmp_path: Path) -> None:
     state = DemoState(Settings(jsonl_path=tmp_path / "e.jsonl"))
     state.replace_zones(RIGHT_HALF)
-    box = (200.0, 100.0, 230.0, 150.0)
-    entered = state.apply_tracks([Track(7, "pallet_unknown", box)], [])
-    assert [e["event_type"] for e in entered.events] == ["enter"]
-    hidden = state.apply_tracks([], [])  # not seen this frame: still inside
-    assert hidden.events == [] and state.snapshot()["objects"] == []
-    gone = state.apply_tracks([], [7])  # the tracker removed it
-    assert [(e["event_type"], e["track_id"]) for e in gone.events] == [("exit", 7)]
-    assert state.apply_tracks([], [7]).events == []  # reported once
-
-
-def test_clear_tracks_exits_everything_inside(tmp_path: Path) -> None:
-    state = DemoState(Settings(jsonl_path=tmp_path / "e.jsonl"))
-    state.replace_zones(RIGHT_HALF)
-    inside = (200.0, 100.0, 230.0, 150.0)
-    state.apply_tracks([Track(1, "pallet_unknown", inside), Track(2, "pallet_unknown", inside)], [])
-    cleared = state.clear_tracks()
-    assert sorted(e["track_id"] for e in cleared.events) == [1, 2]
+    inside = Track(7, "pallet_unknown", (200.0, 100.0, 230.0, 150.0))
+    assert state.apply_tracks([inside], []).events == []
+    assert state.apply_tracks([], [7]).events == []
+    assert state.clear_tracks().events == []
     assert state.snapshot()["objects"] == []
+
+
+def test_default_fast_live_video_logs_crossing_without_eject_exit(tmp_path: Path) -> None:
+    cfg = Settings(
+        weights=tmp_path / "unused.onnx",
+        jsonl_path=tmp_path / "fast.jsonl",
+        upload_dir=tmp_path / "uploads",
+        fps=1000,
+        loop=False,
+    )
+    assert cfg.event_mode == "fast"
+    app = create_app(cfg, Scripted())
+    state = app.state.demo
+    state.set_reference(np.zeros((240, 320, 3), np.uint8))
+    state.set_reference(np.zeros((240, 320, 3), np.uint8))
+    state.replace_zones(RIGHT_HALF)
+    client = TestClient(app)
+    upload(client, make_video(tmp_path / "fast.mp4", frames=16))
+    finish(app)
+    assert state.snapshot()["source"]["state"] == "ended"
+    assert [e["event_type"] for e in state.recent_events(10)] == ["enter"]
+    client.delete("/api/source")
+    assert [e["event_type"] for e in state.recent_events(10)] == ["enter"]
+
+
+def test_default_fast_missing_stationary_pallet_has_no_movement_event(tmp_path: Path) -> None:
+    state = DemoState(Settings(jsonl_path=tmp_path / "fast.jsonl"))
+    state.set_reference(np.zeros((240, 320, 3), np.uint8))
+    state.replace_zones(RIGHT_HALF)
+    inside = Track(1, "pallet_unknown", (200.0, 100.0, 230.0, 150.0))
+    assert state.apply_tracks([inside], []).events == []
+    assert state.apply_tracks([], [1]).events == []
+    assert state.apply_tracks([inside], []).events == []
+    assert state.clear_tracks().events == []

@@ -19,7 +19,7 @@ from palletvision_demo.live.runner import (
 from palletvision_demo.live.state import DemoState, Result, ZoneInputError
 from palletvision_demo.live.stream import sse_lines
 from palletvision_demo.settings import Settings
-from palletvision_infer.backends import OnnxRuntimeBackend
+from palletvision_infer.cli import load_detector
 from palletvision_infer.detections import Detector
 
 BOUNDARY = "frame"
@@ -59,7 +59,7 @@ def create_app(settings: Settings | None = None, detector: Detector | None = Non
     state = DemoState(settings)
     player: LivePlayer | None = None
     if settings.weights is not None:
-        detector = detector or OnnxRuntimeBackend(settings.weights, conf=settings.conf)
+        detector = detector or load_detector(settings.weights, conf=settings.conf)
         player = LivePlayer(state, detector, settings)
 
     def need_player() -> LivePlayer:

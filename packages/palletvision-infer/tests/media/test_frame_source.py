@@ -28,3 +28,17 @@ def test_fixed_rate_skips_frames(make_video: Callable[..., Path]) -> None:
 def test_missing_file_raises(tmp_path: Path) -> None:
     with pytest.raises(OSError):
         FrameSource(tmp_path / "nope.mp4")
+
+
+def test_fractional_sampling_keeps_requested_rate(make_video: Callable[..., Path]) -> None:
+    with FrameSource(make_video(), fps=12) as src:
+        frames = list(src)
+        assert src.effective_fps == 12
+    assert len(frames) == 12
+    assert [f.index for f in frames[:4]] == [0, 3, 5, 8]
+    assert all(b.timestamp_s > a.timestamp_s for a, b in zip(frames[:-1], frames[1:], strict=True))
+
+
+def test_invalid_processing_rate_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="positive"):
+        FrameSource(tmp_path / "unused.mp4", fps=0)

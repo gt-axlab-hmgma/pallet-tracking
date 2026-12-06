@@ -3,6 +3,7 @@ import json
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from palletvision_demo.file_zones import FileConfigStore
 from palletvision_demo.settings import Settings
 from palletvision_events.record import ZoneEvent
 from palletvision_events.sinks import EventSink, JsonlSink, StdoutSink
@@ -142,9 +143,11 @@ class SafeConfigStore:
             self._store = None
 
 
-def build_config_store(settings: Settings) -> SafeConfigStore | None:
-    """Only the Postgres sink stores zone versions; the edge path will sync them later."""
+def build_config_store(settings: Settings) -> SafeConfigStore | FileConfigStore | None:
+    """Local CLI setup persists zones without requiring a database service."""
     if settings.sink != "postgres":
-        return None
+        return FileConfigStore(settings.zone_file) if settings.zone_file is not None else None
+    if settings.zone_file is not None:
+        raise ValueError("Choose local zone storage or Postgres, not both")
     url = _with_timeout(settings.db_url or connection_url())
     return SafeConfigStore(lambda: ZoneConfigStore(url, saved_by="demo"))

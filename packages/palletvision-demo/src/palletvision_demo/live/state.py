@@ -10,16 +10,17 @@ from palletvision_demo.live.stream import EventBus
 from palletvision_demo.settings import Settings
 from palletvision_demo.sinks import build_config_store, build_sink
 from palletvision_events.record import EventFactory, describe
+from palletvision_motion.engine import ZoneEngine
 from palletvision_zones.config import (
     ConfigError,
     ZoneConfig,
     config_from_dict,
     config_to_dict,
 )
-from palletvision_zones.engine import Track, Transition, ZoneEngine
 from palletvision_zones.geometry import PolygonError
+from palletvision_zones.types import Track, Transition
 
-# Stage 1 has one pallet class and the tracker ignores classes, so every track is the same type.
+# Default class for a single-class model or manually supplied tracks.
 OBJECT_TYPE = "pallet_unknown"
 
 
@@ -34,6 +35,7 @@ Box = tuple[float, float, float, float]
 class TrackedBox:
     id: int
     box: Box
+    object_type: str = OBJECT_TYPE
 
 
 @dataclass
@@ -42,7 +44,7 @@ class Result:
 
     events: list[dict[str, Any]]
     sink_error: str | None = None
-    config_error: str | None = None  # the zone version could not be stored in the database
+    config_error: str | None = None  # the zone version could not be saved
 
 
 class DemoState:
@@ -54,7 +56,6 @@ class DemoState:
         self.warnings: list[str] = []
         self.objects: dict[int, TrackedBox] = {}  # tracks seen in the latest frame
         self.bus = EventBus()
-        self._known_ids: set[int] = set()  # track ids the zone engine holds state for
         self.source: dict[str, Any] | None = None  # what is playing, for the UI
         self._frame_cond = threading.Condition()
         self._live_jpeg: bytes | None = None
@@ -72,7 +73,13 @@ class DemoState:
         self.config_store = build_config_store(settings)
         self.warnings.extend(sink_warnings)
         self.config = self._load_or_empty()
-        self.engine = ZoneEngine(self.config.zones, settings.hysteresis_frames)
+        self.engine = ZoneEngine(
+            self.config.zones,
+            self.image_size,
+            fps=settings.fps,
+            mode=settings.event_mode,
+            class_names=settings.class_names,
+        )
         self.factory = EventFactory(
             settings.device_id,
             settings.camera_id,
@@ -82,7 +89,7 @@ class DemoState:
         )
 
     def _load_or_empty(self) -> ZoneConfig:
-        """Zones live in the database. Without it they exist for this session only."""
+        """Load persisted local/DB zones; explicit session-only callers keep no file."""
         empty = ZoneConfig(self.settings.camera_id, self.image_size, ())
         if self.config_store is None:
             self.warnings.append(
@@ -92,10 +99,15 @@ class DemoState:
             return empty
         config, error = self.config_store.load_latest(self.settings.camera_id)
         if error:
-            self.warnings.append(
-                "Postgres is not reachable, so saved zones could not be loaded and new zones "
-                "will not be saved until it is."
-            )
+            if self.settings.zone_file is not None:
+                self.warnings.append(
+                    f"Saved zones could not be loaded: {error}. Fix the zone file before saving."
+                )
+            else:
+                self.warnings.append(
+                    "Postgres is not reachable, so saved zones could not be loaded and new zones "
+                    "will not be saved until it is."
+                )
             return empty
         return config or empty
 
@@ -110,6 +122,13 @@ class DemoState:
             self.frame_jpeg = encode_jpeg(frame)
             self.image_size = (int(frame.shape[1]), int(frame.shape[0]))
             self.frame_version += 1
+            engine = getattr(self, "engine", None)
+            if engine is not None:
+                engine.image_size = self.image_size
+                # A size change invalidates zone geometry. Suspend logging until zones are redrawn.
+                engine.set_zones(
+                    self.config.zones if self.config.image_size == self.image_size else ()
+                )
 
     def set_source(self, kind: str, name: str, state: str, message: str | None = None) -> None:
         """What the UI shows as the current source: ``state`` is playing, ended or error."""
@@ -123,7 +142,7 @@ class DemoState:
     def replace_zones(self, raw_zones: list[dict[str, Any]]) -> Result:
         """Validate and save a new zone list (new config version). Raises ZoneInputError."""
         with self.lock:
-            # Continue numbering from the database so a version never collides with an old one.
+            # Continue numbering from storage so a version never collides with an old one.
             stored = (
                 self.config_store.latest_version(self.settings.camera_id)
                 if self.config_store
@@ -142,14 +161,11 @@ class DemoState:
             self.config = config
             self.factory.config_version = config.version
             self.engine.set_zones(config.zones)
-            return self._emit(self.engine.update(self._tracks()), store_config=True)
-
-    def _tracks(self) -> list[Track]:
-        return [Track(o.id, OBJECT_TYPE, o.box) for o in self.objects.values()]
+            return self._emit([], store_config=True)
 
     def _emit(self, transitions: list[Transition], store_config: bool = False) -> Result:
         events = [self.factory.make(t) for t in transitions]
-        # The zone version an event refers to must be in the database before the event is.
+        # Persist the referenced zone version before writing its event record.
         config_error = None
         if self.config_store and (events or store_config):
             config_error = self.config_store.ensure(self.config)
@@ -160,31 +176,28 @@ class DemoState:
             self.bus.publish(d)
         return Result(dicts, sink_error, config_error)
 
-    def apply_tracks(self, tracks: list[Track], removed_ids: list[int]) -> Result:
-        """One frame of tracker output: the tracks seen now, and the ids it gave up on.
-
-        Only tracks seen this frame move through the zones. A hidden track keeps the zones it was
-        last confirmed in, and leaves them (an exit event) only once the tracker removes it.
-        """
+    def apply_tracks(
+        self,
+        tracks: list[Track],
+        removed_ids: list[int],
+        *,
+        seconds: float | None = None,
+        image: np.ndarray | None = None,
+    ) -> Result:
+        """Observe movement; missing tracks never establish a physical crossing."""
         with self.lock:
-            self.objects = {t.track_id: TrackedBox(t.track_id, t.box) for t in tracks}
-            transitions = self.engine.update(tracks)
-            self._known_ids.update(t.track_id for t in tracks)
-            for track_id in removed_ids:
-                if track_id in self._known_ids:
-                    transitions += self.engine.remove_track(track_id)
-                    self._known_ids.discard(track_id)
+            self.objects = {
+                t.track_id: TrackedBox(t.track_id, t.box, t.object_type) for t in tracks
+            }
+            transitions = self.engine.update(tracks, seconds, image)
             return self._emit(transitions)
 
     def clear_tracks(self) -> Result:
-        """Forget every track, as when the video restarts. Objects still inside a zone exit."""
+        """Reset source history without fabricating movement events."""
         with self.lock:
-            transitions: list[Transition] = []
-            for track_id in sorted(self._known_ids):
-                transitions += self.engine.remove_track(track_id)
-            self._known_ids.clear()
+            self.engine.reset()
             self.objects = {}
-            return self._emit(transitions)
+            return self._emit([])
 
     def publish_frame(self, jpeg: bytes) -> None:
         with self._frame_cond:

@@ -1750,6 +1750,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "palletvision-events" },
     { name = "palletvision-infer" },
+    { name = "palletvision-motion" },
     { name = "palletvision-track" },
     { name = "palletvision-zones" },
     { name = "uvicorn" },
@@ -1760,6 +1761,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "palletvision-events", editable = "packages/palletvision-events" },
     { name = "palletvision-infer", editable = "packages/palletvision-infer" },
+    { name = "palletvision-motion", editable = "packages/palletvision-motion" },
     { name = "palletvision-track", editable = "packages/palletvision-track" },
     { name = "palletvision-zones", editable = "packages/palletvision-zones" },
     { name = "uvicorn", specifier = ">=0.30" },
@@ -1789,9 +1791,17 @@ dependencies = [
     { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "onnxruntime" },
     { name = "opencv-python" },
+    { name = "palletvision-events" },
+    { name = "palletvision-motion" },
     { name = "palletvision-preprocess" },
+    { name = "palletvision-track" },
     { name = "torch", version = "2.11.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "sys_platform == 'win32'" },
     { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'win32'" },
+]
+
+[package.optional-dependencies]
+checkpoints = [
+    { name = "palletvision-train" },
 ]
 
 [package.metadata]
@@ -1799,10 +1809,15 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "onnxruntime", specifier = ">=1.18" },
     { name = "opencv-python", specifier = ">=4.10" },
+    { name = "palletvision-events", editable = "packages/palletvision-events" },
+    { name = "palletvision-motion", editable = "packages/palletvision-motion" },
     { name = "palletvision-preprocess", editable = "packages/palletvision-preprocess" },
+    { name = "palletvision-track", editable = "packages/palletvision-track" },
+    { name = "palletvision-train", marker = "extra == 'checkpoints'", editable = "packages/palletvision-train" },
     { name = "torch", marker = "sys_platform != 'win32'", specifier = ">=2.4" },
     { name = "torch", marker = "sys_platform == 'win32'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cu128" },
 ]
+provides-extras = ["checkpoints"]
 
 [[package]]
 name = "palletvision-model"

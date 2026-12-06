@@ -7,11 +7,17 @@ license = "LicenseRef-Proprietary"
 classifiers = ["Private :: Do Not Upload"]
 dependencies = [
   "palletvision-preprocess",
+  "palletvision-motion",
+  "palletvision-track",
+  "palletvision-events",
   "numpy>=1.26",
   "opencv-python>=4.10",
   "onnxruntime>=1.18",
   "torch>=2.4",
 ]
+
+[project.optional-dependencies]
+checkpoints = ["palletvision-train"]
 
 [project.scripts]
 pv-infer = "palletvision_infer.cli:main"
@@ -26,3 +32,8 @@ packages = ["src/palletvision_infer"]
 
 [tool.uv.sources]
 palletvision-preprocess = { workspace = true }
+
+palletvision-motion = { workspace = true }
+palletvision-track = { workspace = true }
+palletvision-events = { workspace = true }
+palletvision-train = { workspace = true }
