@@ -8,7 +8,7 @@ its scores are nearly all tied, and Torch and ONNX Runtime break ties differentl
 - the full export is checked for structure, allowed ops and that it runs.
 """
 
-import io
+import tempfile
 import warnings
 from pathlib import Path
 
@@ -26,7 +26,7 @@ from palletvision_model.decode import decode_boxes, make_anchors, postprocess
 from palletvision_model.yolo26 import YOLO26
 from palletvision_train.tools.export import export_onnx
 
-CONTRACT = Path(__file__).resolve().parents[2] / "contracts" / "model_io.yaml"
+CONTRACT = Path(__file__).resolve().parents[4] / "contracts" / "model_io.yaml"
 SIZE = 320  # same ops as 640, much faster
 # ops the Jetson Nano's TensorRT 8.2 parser should not be given (guide, step M10)
 FORBIDDEN_OPS = {"Einsum", "If", "Loop", "Scan", "Mod"}
@@ -53,14 +53,14 @@ def calibrated_model() -> YOLO26:
 
 
 def export_to_bytes(module: nn.Module, args: tuple[torch.Tensor, ...], names: list[str]) -> bytes:
-    buffer = io.BytesIO()
-    with warnings.catch_warnings():
+    with tempfile.TemporaryDirectory() as directory, warnings.catch_warnings():
+        path = Path(directory) / "model.onnx"
         warnings.simplefilter("ignore")
         torch.onnx.export(
-            module.eval(), args, buffer, opset_version=13, dynamo=False,
+            module.eval(), args, str(path), opset_version=13, dynamo=False,
             input_names=names[0].split(","), output_names=names[1].split(","),
         )  # fmt: skip
-    return buffer.getvalue()
+        return path.read_bytes()
 
 
 def test_full_model_export_is_structurally_valid(tmp_path: Path) -> None:

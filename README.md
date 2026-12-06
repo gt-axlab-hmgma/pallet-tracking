@@ -471,7 +471,7 @@ On macOS, grant camera access to your terminal (System Settings > Privacy & Secu
 | `apps/demo-ui` | The browser UI (Next.js). |
 | `contracts/` | Model I/O, class lists, and the zone and event schemas shared by every runtime. |
 | `configs/` | Hydra training configs. |
-| `tests/golden/` | Language-neutral zone fixtures. The future C++ engine must reproduce them. |
+| `packages/palletvision-{zones,track}/tests/golden/` | Language-neutral zone fixtures. The future C++ engine must reproduce them. |
 | `data/` | Local datasets and videos. Git-ignored. |
 | `docs/design.md` | Design document. |
 | `docs/post-inference.md` | Plain-language diagrams of what happens after detection. |

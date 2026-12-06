@@ -39,7 +39,7 @@ Jetsons never talk to the database directly. Events go to a local **SQLite outbo
 
 ### 7. A zone engine built to be portable and fast
 Point-in-polygon with hysteresis (an object must stay in or out for K frames before an event fires), a ground-point rule, concave zones and overlapping zones. Behaviour is pinned by **language-neutral JSON golden fixtures** so a later C++ runtime can reuse them, and a performance test keeps 20 tracks across 10 zones under a 1 ms per-frame budget (target 0.5 ms).
-*Evidence:* `packages/palletvision-zones`, `tests/golden/zones/`.
+*Evidence:* `packages/palletvision-zones`, `packages/palletvision-zones/tests/golden/`.
 
 ### 8. A working full-stack demo
 FastAPI with live server-sent events and a Next.js UI where you load a video or camera, draw multi-corner zones, and watch pallets tracked by ByteTrack enter and leave them, with the events streaming into Postgres and warnings when a zone version was not stored.

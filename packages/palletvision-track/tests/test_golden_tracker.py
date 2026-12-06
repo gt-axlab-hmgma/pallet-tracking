@@ -1,7 +1,8 @@
-"""Replays tests/golden/tracker/*.json through the tracker.
+"""Replays packages/palletvision-track/tests/golden/*.json through the tracker.
 
 The fixtures hold detections in and the official ByteTrack's tracks out (see
-tests/golden/tracker/generate_from_official.py), so passing means this tracker behaves like the
+packages/palletvision-track/tests/golden/generate_from_official.py), so passing means this
+tracker behaves like the
 official one on those scenes. They are language-neutral for the future C++ port.
 """
 
@@ -13,7 +14,7 @@ import pytest
 
 from palletvision_track.bytetrack import ByteTracker, TrackerConfig
 
-GOLDEN = Path(__file__).resolve().parent / "golden" / "tracker"
+GOLDEN = Path(__file__).resolve().parent / "golden"
 FIXTURES = sorted(GOLDEN.glob("*.json"))
 
 

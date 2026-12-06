@@ -18,6 +18,7 @@ import sys
 import types
 from argparse import Namespace
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 
@@ -50,7 +51,7 @@ def load_official(checkout: Path) -> type:
         pkg = types.ModuleType(name)
         pkg.__path__ = [str(checkout / sub)]
         sys.modules[name] = pkg
-    from yolox.tracker.byte_tracker import BYTETracker  # type: ignore[import-not-found]
+    from yolox.tracker.byte_tracker import BYTETracker
 
     return BYTETracker  # type: ignore[no-any-return]
 
@@ -162,7 +163,7 @@ SCENES = {
 def main(checkout: Path, sha: str) -> None:
     official = load_official(checkout)
     for name, (description, build) in SCENES.items():
-        from yolox.tracker.basetrack import BaseTrack  # type: ignore[import-not-found]
+        from yolox.tracker.basetrack import BaseTrack
 
         BaseTrack._count = 0
         args = Namespace(track_thresh=0.6, track_buffer=30, match_thresh=0.8, mot20=False)
@@ -176,7 +177,7 @@ def main(checkout: Path, sha: str) -> None:
                     {"track_id": int(t.track_id), "box": [round(float(v), 3) for v in t.tlbr]}
                     for t in out
                 ),
-                key=lambda e: e["track_id"],
+                key=lambda e: cast(int, e["track_id"]),
             )
             frames.append({"boxes": boxes, "scores": scores, "expect": expect})
         case = {
