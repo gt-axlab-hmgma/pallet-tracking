@@ -1,1 +1,1 @@
-"""Movement-aware zone logging and camera calibration."""
+"""Movement-aware logging using drawn source-image zones."""
