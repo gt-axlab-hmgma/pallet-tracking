@@ -32,7 +32,7 @@ jobs:
             changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
             echo "$changed"
             # the changed files the training tests could care about: everything not on this list
-            others=$(echo "$changed" | grep -vE '^(apps/|docs/|packages/palletvision-(demo|track|zones|events)/|tests/golden/(zones|tracker)/|tests/test_golden_(zones|tracker)\.py$|.*\.md$)' || true)
+            others=$(echo "$changed" | grep -vE '^(apps/|docs/|packages/palletvision-(demo|track|zones|events)/|.*\.md$)' || true)
             if [ -z "$others" ]; then
               train=false
             fi
@@ -84,7 +84,7 @@ jobs:
       - name: Install
         run: uv sync --all-packages --frozen
       - name: Test
-        run: uv run pytest -q --durations=10 tests packages --ignore=packages/palletvision-train
+        run: uv run pytest -q --durations=10 packages --ignore=packages/palletvision-train
 
   # The training package's tests, in groups of similar length. Every test is in exactly one group:
   # "rest" takes whatever the other three leave, so a new test folder is picked up by itself.

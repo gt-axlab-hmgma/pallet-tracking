@@ -1,4 +1,4 @@
-"""Zone geometry and the enter/exit event engine.
+"""Plain-Python zone geometry, configuration and shared track/event contracts.
 
-No torch, no numpy: plain loops that port to C++.
+The supported event engine lives in palletvision_motion.engine.
 """

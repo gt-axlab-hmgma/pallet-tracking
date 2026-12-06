@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/palletvision-*"]
 
 # On Windows the default PyPI torch is CPU-only, so take the CUDA 12.8 build from PyTorch's own
 # index (RTX 50-series needs CUDA 12.8 or newer). Linux's PyPI torch is already a CUDA build and
@@ -27,7 +27,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["packages/*/src", "tests"]
+src = ["packages/*/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
@@ -38,10 +38,11 @@ strict = true
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "packages"]
+testpaths = ["packages"]
 # A few training tests import helpers from test files in other folders (test_sordi, test_checkpoint).
 # Listing those folders keeps that working when a folder is run alone, as the CI jobs do.
 pythonpath = [
+  "packages/palletvision-events/tests",
   "packages/palletvision-train/tests/checkpoints",
   "packages/palletvision-train/tests/datasets",
 ]
