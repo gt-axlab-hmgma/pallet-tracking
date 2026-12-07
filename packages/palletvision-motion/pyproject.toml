@@ -1,7 +1,7 @@
 [project]
 name = "palletvision-motion"
 version = "0.1.0"
-description = "Movement-aware pallet passage logging and calibrated base positioning."
+description = "Movement-aware pallet passage logging in source-image coordinates."
 requires-python = ">=3.11"
 license = "LicenseRef-Proprietary"
 classifiers = ["Private :: Do Not Upload"]
