@@ -1,0 +1,330 @@
+{
+  "selected": "margin20",
+  "selected_settings": {
+    "observations": 1,
+    "confirmation_seconds": 0,
+    "class_settle_seconds": 0,
+    "boundary_margin_metres": 0.2
+  },
+  "selection_criterion": "Retain at least 1370/1374 captured events and no direction-level recall regression versus fixed bottom control; prefer the simplest nonlearned rule among equal results.",
+  "frames": 18000,
+  "variants": {
+    "bottom_fast": {
+      "metrics": {
+        "tp": 1370,
+        "fp": 152,
+        "fn": 4,
+        "expected": 1374,
+        "logged": 1522,
+        "precision": 0.900131406044678,
+        "recall": 0.9970887918486172,
+        "f1": 0.9461325966850829
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "two_observations": {
+      "metrics": {
+        "tp": 1368,
+        "fp": 91,
+        "fn": 6,
+        "expected": 1374,
+        "logged": 1459,
+        "precision": 0.9376285126799178,
+        "recall": 0.9956331877729258,
+        "f1": 0.9657606777267914
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "three_observations": {
+      "metrics": {
+        "tp": 1366,
+        "fp": 57,
+        "fn": 8,
+        "expected": 1374,
+        "logged": 1423,
+        "precision": 0.9599437807449052,
+        "recall": 0.9941775836972343,
+        "f1": 0.9767608151590991
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "two_observations_margin20": {
+      "metrics": {
+        "tp": 1368,
+        "fp": 81,
+        "fn": 6,
+        "expected": 1374,
+        "logged": 1449,
+        "precision": 0.9440993788819876,
+        "recall": 0.9956331877729258,
+        "f1": 0.9691817215727949
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "margin15": {
+      "metrics": {
+        "tp": 1370,
+        "fp": 146,
+        "fn": 4,
+        "expected": 1374,
+        "logged": 1516,
+        "precision": 0.9036939313984169,
+        "recall": 0.9970887918486172,
+        "f1": 0.9480968858131488
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "margin20": {
+      "metrics": {
+        "tp": 1370,
+        "fp": 138,
+        "fn": 4,
+        "expected": 1374,
+        "logged": 1508,
+        "precision": 0.9084880636604774,
+        "recall": 0.9970887918486172,
+        "f1": 0.9507286606523248
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "margin30": {
+      "metrics": {
+        "tp": 1369,
+        "fp": 127,
+        "fn": 5,
+        "expected": 1374,
+        "logged": 1496,
+        "precision": 0.9151069518716578,
+        "recall": 0.9963609898107715,
+        "f1": 0.954006968641115
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "adaptive20": {
+      "metrics": {
+        "tp": 1370,
+        "fp": 138,
+        "fn": 4,
+        "expected": 1374,
+        "logged": 1508,
+        "precision": 0.9084880636604774,
+        "recall": 0.9970887918486172,
+        "f1": 0.9507286606523248
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "adaptive30": {
+      "metrics": {
+        "tp": 1369,
+        "fp": 128,
+        "fn": 5,
+        "expected": 1374,
+        "logged": 1497,
+        "precision": 0.9144956579826319,
+        "recall": 0.9963609898107715,
+        "f1": 0.9536746778126088
+      },
+      "scope": "ten reviewed development clips"
+    },
+    "normal35": {
+      "metrics": {
+        "tp": 365,
+        "fp": 43,
+        "fn": 2,
+        "expected": 367,
+        "logged": 408,
+        "precision": 0.8946078431372549,
+        "recall": 0.9945504087193461,
+        "f1": 0.9419354838709677
+      },
+      "scope": "screened on clips 6 and 7 only"
+    },
+    "normal60": {
+      "metrics": {
+        "tp": 365,
+        "fp": 38,
+        "fn": 2,
+        "expected": 367,
+        "logged": 403,
+        "precision": 0.9057071960297767,
+        "recall": 0.9945504087193461,
+        "f1": 0.948051948051948
+      },
+      "scope": "screened on clips 6 and 7 only"
+    }
+  },
+  "source_reports": {
+    "full": "223ce6d27733866e871d0b7919b572eea75afa61d34b7867c5d8fd71df4b1966",
+    "margins": "8b48a8a98bccfd402571849eca62d1fbf108338bc3b66ce00db8172bd67fd0c8",
+    "adaptive/run": "4a82f2286da7e429cf6741dfd22ca5d88dfa0890ddae9b39848724ff781b4649",
+    "normal-screen/run": "2249117b4e31c891c6b5f7b85add7ea3e096263ab961b8759468097946223bcf"
+  },
+  "timings": {
+    "host": "Apple M5 Pro",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "repeats": 7,
+    "iterations": 1000,
+    "warmup": 100,
+    "scope": "Local CPU synthetic boxes; ms/batch; excludes detector, flow, tracker and events. Not a GPU/Jetson measurement.",
+    "measurements": [
+      {
+        "detections": 1,
+        "ms_per_batch": {
+          "cached_floor": 0.011786333983764052,
+          "uncached_floor": 0.01873595907818526,
+          "complete_fixed_positioning": 0.019823916954919696
+        }
+      },
+      {
+        "detections": 30,
+        "ms_per_batch": {
+          "cached_floor": 0.011842584004625678,
+          "uncached_floor": 0.01907699997536838,
+          "complete_fixed_positioning": 0.023334624944254756
+        }
+      },
+      {
+        "detections": 100,
+        "ms_per_batch": {
+          "cached_floor": 0.013778249965980649,
+          "uncached_floor": 0.021510625025257468,
+          "complete_fixed_positioning": 0.025099333026446402
+        }
+      }
+    ]
+  },
+  "survey_sensitivity": {
+    "scope": "Static floor-landmark geometry only, using independent zone-centre checks; no pallet labels. 1px noise is a hypothetical survey perturbation, not measured sensor noise.",
+    "seed": 20261205,
+    "worst_clip_p95_metres": {
+      "four_landmarks": 9.994270602184398e-14,
+      "all_landmarks": 3.335979704648101e-13,
+      "four_landmarks_1px": 0.7623036252973749,
+      "all_landmarks_1px": 0.3418785831673251
+    }
+  },
+  "limitations": [
+    "All clips previously reviewed; no untouched test or real-factory validation.",
+    "Precision remains below 99 percent; cutoff misses retained.",
+    "Survey perturbation is simulated, not measured camera accuracy.",
+    "CPU primitive timings exclude detector/tracker/flow/events and are not CUDA/TensorRT measurements."
+  ],
+  "screening": {
+    "bottom": {
+      "metrics": {
+        "tp": 366,
+        "fp": 110,
+        "fn": 1,
+        "expected": 367,
+        "logged": 476,
+        "precision": 0.7689075630252101,
+        "recall": 0.997275204359673,
+        "f1": 0.8683274021352313
+      },
+      "scope": "clips 6 and 7 only"
+    },
+    "margin15": {
+      "metrics": {
+        "tp": 366,
+        "fp": 108,
+        "fn": 1,
+        "expected": 367,
+        "logged": 474,
+        "precision": 0.7721518987341772,
+        "recall": 0.997275204359673,
+        "f1": 0.8703923900118906
+      },
+      "scope": "clips 6 and 7 only"
+    },
+    "margin20": {
+      "metrics": {
+        "tp": 366,
+        "fp": 102,
+        "fn": 1,
+        "expected": 367,
+        "logged": 468,
+        "precision": 0.782051282051282,
+        "recall": 0.997275204359673,
+        "f1": 0.8766467065868263
+      },
+      "scope": "clips 6 and 7 only"
+    },
+    "inset05": {
+      "metrics": {
+        "tp": 366,
+        "fp": 114,
+        "fn": 1,
+        "expected": 367,
+        "logged": 480,
+        "precision": 0.7625,
+        "recall": 0.997275204359673,
+        "f1": 0.8642266824085005
+      },
+      "scope": "clips 6 and 7 only"
+    },
+    "inset10": {
+      "metrics": {
+        "tp": 365,
+        "fp": 126,
+        "fn": 2,
+        "expected": 367,
+        "logged": 491,
+        "precision": 0.7433808553971487,
+        "recall": 0.9945504087193461,
+        "f1": 0.8508158508158508
+      },
+      "scope": "clips 6 and 7 only"
+    },
+    "flow90": {
+      "metrics": {
+        "tp": 366,
+        "fp": 136,
+        "fn": 1,
+        "expected": 367,
+        "logged": 502,
+        "precision": 0.7290836653386454,
+        "recall": 0.997275204359673,
+        "f1": 0.8423475258918297
+      },
+      "scope": "clips 6 and 7 only"
+    },
+    "floor_midpoint": {
+      "metrics": {
+        "tp": 366,
+        "fp": 110,
+        "fn": 1,
+        "expected": 367,
+        "logged": 476,
+        "precision": 0.7689075630252101,
+        "recall": 0.997275204359673,
+        "f1": 0.8683274021352313
+      },
+      "scope": "clips 6 and 7 only"
+    },
+    "two_observations": {
+      "metrics": {
+        "tp": 365,
+        "fp": 63,
+        "fn": 2,
+        "expected": 367,
+        "logged": 428,
+        "precision": 0.852803738317757,
+        "recall": 0.9945504087193461,
+        "f1": 0.9182389937106918
+      },
+      "scope": "clips 6 and 7 only"
+    }
+  },
+  "selected_by_direction": {
+    "enter": {
+      "tp": 686,
+      "fp": 82,
+      "fn": 3
+    },
+    "exit": {
+      "tp": 684,
+      "fp": 56,
+      "fn": 1
+    }
+  }
+}

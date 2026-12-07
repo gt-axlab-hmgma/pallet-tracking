@@ -77,6 +77,6 @@ def validate_polygon(polygon: Polygon) -> None:
 
 
 def ground_point(box: tuple[float, float, float, float]) -> Point:
-    """Bottom-centre of an xyxy box: where the object touches the floor in the image."""
+    """Bottom-centre reference of an xyxy box; physical floor contact is not guaranteed."""
     x1, _, x2, y2 = box
     return ((x1 + x2) / 2, y2)

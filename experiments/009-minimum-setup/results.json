@@ -1,0 +1,469 @@
+{
+  "setup": "image-zones",
+  "coordinate_space": "image-pixels",
+  "boundary_margin_pixels": 2,
+  "variant": {
+    "recover_history": true,
+    "confirmation_seconds": 0.0,
+    "observations": 1,
+    "class_settle_seconds": 0.0,
+    "boundary_margin_pixels": 2.0,
+    "handover_seconds": 0.8,
+    "handover_distance": 0.65,
+    "class_names": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "frames": 18000,
+  "metrics": {
+    "tp": 1370,
+    "fp": 128,
+    "fn": 4,
+    "expected": 1374,
+    "logged": 1498,
+    "precision": 0.9145527369826435,
+    "recall": 0.9970887918486172,
+    "f1": 0.9540389972144847
+  },
+  "directions": {
+    "enter": {
+      "tp": 686,
+      "fp": 79,
+      "fn": 3
+    },
+    "exit": {
+      "tp": 684,
+      "fp": 49,
+      "fn": 1
+    }
+  },
+  "clips": {
+    "clip_01": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 41,
+          "fp": 0,
+          "fn": 0,
+          "expected": 41,
+          "logged": 41,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "exit": {
+          "tp": 40,
+          "fp": 0,
+          "fn": 0,
+          "expected": 40,
+          "logged": 40,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "missed_truth_indices": []
+    },
+    "clip_02": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 71,
+          "fp": 1,
+          "fn": 0,
+          "expected": 71,
+          "logged": 72,
+          "precision": 0.9861111111111112,
+          "recall": 1.0,
+          "f1": 0.993006993006993
+        },
+        "exit": {
+          "tp": 70,
+          "fp": 3,
+          "fn": 0,
+          "expected": 70,
+          "logged": 73,
+          "precision": 0.958904109589041,
+          "recall": 1.0,
+          "f1": 0.9790209790209791
+        }
+      },
+      "missed_truth_indices": []
+    },
+    "clip_03": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 79,
+          "fp": 8,
+          "fn": 1,
+          "expected": 80,
+          "logged": 87,
+          "precision": 0.9080459770114943,
+          "recall": 0.9875,
+          "f1": 0.9461077844311377
+        },
+        "exit": {
+          "tp": 81,
+          "fp": 3,
+          "fn": 0,
+          "expected": 81,
+          "logged": 84,
+          "precision": 0.9642857142857143,
+          "recall": 1.0,
+          "f1": 0.9818181818181818
+        }
+      },
+      "missed_truth_indices": [
+        37
+      ]
+    },
+    "clip_04": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 46,
+          "fp": 3,
+          "fn": 0,
+          "expected": 46,
+          "logged": 49,
+          "precision": 0.9387755102040817,
+          "recall": 1.0,
+          "f1": 0.968421052631579
+        },
+        "exit": {
+          "tp": 45,
+          "fp": 0,
+          "fn": 0,
+          "expected": 45,
+          "logged": 45,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "missed_truth_indices": []
+    },
+    "clip_05": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 49,
+          "fp": 0,
+          "fn": 0,
+          "expected": 49,
+          "logged": 49,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "exit": {
+          "tp": 48,
+          "fp": 0,
+          "fn": 0,
+          "expected": 48,
+          "logged": 48,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "missed_truth_indices": []
+    },
+    "clip_06": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 87,
+          "fp": 38,
+          "fn": 1,
+          "expected": 88,
+          "logged": 125,
+          "precision": 0.696,
+          "recall": 0.9886363636363636,
+          "f1": 0.8169014084507042
+        },
+        "exit": {
+          "tp": 87,
+          "fp": 22,
+          "fn": 0,
+          "expected": 87,
+          "logged": 109,
+          "precision": 0.7981651376146789,
+          "recall": 1.0,
+          "f1": 0.8877551020408163
+        }
+      },
+      "missed_truth_indices": [
+        174
+      ]
+    },
+    "clip_07": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 96,
+          "fp": 21,
+          "fn": 0,
+          "expected": 96,
+          "logged": 117,
+          "precision": 0.8205128205128205,
+          "recall": 1.0,
+          "f1": 0.9014084507042254
+        },
+        "exit": {
+          "tp": 96,
+          "fp": 15,
+          "fn": 0,
+          "expected": 96,
+          "logged": 111,
+          "precision": 0.8648648648648649,
+          "recall": 1.0,
+          "f1": 0.927536231884058
+        }
+      },
+      "missed_truth_indices": []
+    },
+    "clip_08": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 54,
+          "fp": 4,
+          "fn": 1,
+          "expected": 55,
+          "logged": 58,
+          "precision": 0.9310344827586207,
+          "recall": 0.9818181818181818,
+          "f1": 0.9557522123893806
+        },
+        "exit": {
+          "tp": 54,
+          "fp": 3,
+          "fn": 1,
+          "expected": 55,
+          "logged": 57,
+          "precision": 0.9473684210526315,
+          "recall": 0.9818181818181818,
+          "f1": 0.9642857142857143
+        }
+      },
+      "missed_truth_indices": [
+        94,
+        109
+      ]
+    },
+    "clip_09": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 60,
+          "fp": 0,
+          "fn": 0,
+          "expected": 60,
+          "logged": 60,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "exit": {
+          "tp": 59,
+          "fp": 2,
+          "fn": 0,
+          "expected": 59,
+          "logged": 61,
+          "precision": 0.9672131147540983,
+          "recall": 1.0,
+          "f1": 0.9833333333333333
+        }
+      },
+      "missed_truth_indices": []
+    },
+    "clip_10": {
+      "frames": 1800,
+      "setup": "image-zones",
+      "coordinate_space": "image-pixels",
+      "scores": {
+        "enter": {
+          "tp": 103,
+          "fp": 4,
+          "fn": 0,
+          "expected": 103,
+          "logged": 107,
+          "precision": 0.9626168224299065,
+          "recall": 1.0,
+          "f1": 0.9809523809523809
+        },
+        "exit": {
+          "tp": 104,
+          "fp": 1,
+          "fn": 0,
+          "expected": 104,
+          "logged": 105,
+          "precision": 0.9904761904761905,
+          "recall": 1.0,
+          "f1": 0.9952153110047847
+        }
+      },
+      "missed_truth_indices": []
+    }
+  },
+  "verification": {
+    "phase": "complete",
+    "comparison_frames": 18000,
+    "canonical_replay_frames": 1800,
+    "all_clip_exact_event_parity": true,
+    "audit_field_rename": "floor_point -> image_point; values remain source-image pixels",
+    "replay_exact_event_parity": true,
+    "coordinate_space": "image-pixels",
+    "inputs_verified": true,
+    "metrics": {
+      "tp": 1370,
+      "fp": 128,
+      "fn": 4,
+      "expected": 1374,
+      "logged": 1498,
+      "precision": 0.9145527369826435,
+      "recall": 0.9970887918486172,
+      "f1": 0.9540389972144847
+    }
+  },
+  "scoring": {
+    "tolerance_seconds": 2,
+    "startup_seconds": 1,
+    "identity_free": true
+  },
+  "timing": {
+    "engine_ms_per_frame": 9.212449903373555,
+    "elapsed_seconds": 335.7493995829718,
+    "scope": "Includes association/motion/geometry/events; shared video decode and optical flow excluded.",
+    "platform": "local CPU; not a GPU or deployment benchmark"
+  },
+  "input_sha256": {
+    "data/experiments/image-zones-only/manifest.json": "db79fa95fd7675f82cc54bd0f72ff86613f46689af1c2b0b2b559bb40cb68525",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_01.jsonl": "820f05c0b7dea429fb561694aafe717ce8fba08a494238a750cae4dddf34353f",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_01.mp4": "a42dcedfd87ded41574ded28ea936d4c8095ff212fd13aed847c4b7e11c07c20",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_01.json": "5d3bb6c4634dcc00b531a0b74a9869479af7dc069d2dd6458e8c395958fb16c9",
+    "data/experiments/minimum-setup/clip_01-truth.json": "1c4c58d35a34f1d7ade89d07a453b79169fb6271c827ccb01175bf92f9be912c",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_02.jsonl": "a9507d46686af94419d4394f30c7051178a1f259f560d196ec46059f55abb727",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_02.mp4": "5e16dbcb6868a12029d6a5a79f6a5c3fdda78857c6bacacd90c4d0a416b7e8bd",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_02.json": "a31d850191d00288ee038563c494ef85c4037f214620e56909288fa01352a1f3",
+    "data/experiments/minimum-setup/clip_02-truth.json": "b32da95d1cc8d5aa07148693a55b44eb6b1d2eb287b3ce1845923aee02eb4a38",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_03.jsonl": "cd68f49a0bdc036020a31167075f196d2d3ce6a714b7bc560cbb28120609afa9",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_03.mp4": "75a87fb3fc98315d21352767ee1b7e7f91bfa2e2e15e0b2e320af385785b7ac0",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_03.json": "2e3143f599d243b5675b9a85825a007f48ae794bc4a0d220dfe0caa185a06d28",
+    "data/experiments/minimum-setup/clip_03-truth.json": "2b20ee47462dce0b01a2dfa1c5d15024998f6b067a256e81738c127a84f05754",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_04.jsonl": "192eff21cf741c1b4d1adedff27bbc50688110f30da7d7008adab01d8f9a650a",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_04.mp4": "ff21ea6cf09ef61b8f6b5c2c1890c9c4e38d1b397fdb2174bf144a3572d51007",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_04.json": "fd6afe57411dc81fe270cca172cf1975363b7510cd2e0077f7f7dfeecd1c2531",
+    "data/experiments/minimum-setup/clip_04-truth.json": "8ff3d65a82d643db5a612029739a6a9b97d30c47c041f3d7af203e79449e8cc1",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_05.jsonl": "023630cc9f2ca1b8c17be616ec322ed78278e3565d2b4c15114d9ec672651f70",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_05.mp4": "75b3c0fae0ab96d9a1f133ac6367f6b6dd1859131f99ca1f0b4ee1baa3cb18ef",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_05.json": "276a43cdfb0f040442101c6610d70a14adafabb95bdd92f6029f430fd23a4d7f",
+    "data/experiments/minimum-setup/clip_05-truth.json": "38e12d228ce3b9373179e322995108d5903a77957984c4abc82759544b9ed12e",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_06.jsonl": "96d3cad605db0d1a9f3044cb8506858a0e3506a8681fc0768c34929a25362297",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_06.mp4": "0629e3b08d8326a7e7699baf0ba4cd242d6be690bde8183b2b44ae6fe922eb28",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_06.json": "ab0b9889e6677cadca10e33c2e70e4293f8c0dd0ee93e060afab6feabd364a57",
+    "data/experiments/minimum-setup/clip_06-truth.json": "356af66d13b8fec1fd1cde4624597075de7238614cc058fcf7cb53e6ba0f8b57",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_07.jsonl": "9007e98bb178c89a1ff802ec2963e38a3712ae1e4eece93c95d4eb74955af6c4",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_07.mp4": "ad2e63dc8640ed39c7dcc11827a799742656a46ba9aa36072061d4acdb5dfb2f",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_07.json": "5a58105b948a186256616f1faab449daaa923156f14f41197818588991f35dce",
+    "data/experiments/minimum-setup/clip_07-truth.json": "84803fb73b60eb711d459da89ec183bde4ace31d7ec0f5f70888df190db73ed8",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_08.jsonl": "a3c2c3f154fa24f12807a044422ca5f50d6593bd403eb036b1b0043936ef2fb4",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_08.mp4": "7ac6b28d73849fe23a402536771b6558eb9fec77b233782a6577506987184c2b",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_08.json": "9bb2edfc3dcfd1dbbb4514c9eeaef7e89e32ec24032f35ed95514c22e526c9b1",
+    "data/experiments/minimum-setup/clip_08-truth.json": "8d272085d48b4f39e7dfc2b064f77823fa5c1352471b7325b70866112f016d58",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_09.jsonl": "1283c726b7b347d478db5767b913a4a03c85181363f67d99fbcc2a991b7540c8",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_09.mp4": "3dd7ac4512800fe334960f153493dbbc6bfab5d72575573b9ac06c452ab90b84",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_09.json": "948707bc94dc8a3fd51c00043bdac629cfc303d9c86d6a73cf6a4431307385da",
+    "data/experiments/minimum-setup/clip_09-truth.json": "3c238f7af08790af4346c15b6e49892effb7ab19145eca90282ea0a85d68c99a",
+    "data/inference/warehouse-fast-vertical-10clips/tracks/clip_10.jsonl": "d18a8b802993f1ac26ea6f3acbc7efcc5428d52267797220f008dddb59030ec0",
+    "data/inference/warehouse-fast-vertical-10clips/clean/clip_10.mp4": "03d3b6bf000a724de6b8b91460bebe7859695a180559147ec0ff6e000104d37e",
+    "data/inference/warehouse-fast-vertical-10clips/calibration/clip_10.json": "2c9df76db6e76dd068b5524255b4b8c0856858f9f2cf1a8f83509c66e3980d71",
+    "data/experiments/minimum-setup/clip_10-truth.json": "7596ccb006b2e530d153d4678bea18318ea48a7508543a05060ef63d3ff6e5f0",
+    "packages/palletvision-motion/src/palletvision_motion/geometry.py": "71a3e56694a6c588e3b71ff322a1ddcce67a3516571f899c69ef8788b0587461",
+    "packages/palletvision-motion/src/palletvision_motion/fast.py": "a7b3863fde5710bd02b053d466902483579ab22593fa5af0b68b6b59b8f023ff",
+    "packages/palletvision-motion/src/palletvision_motion/history.py": "f30602b4498a54a40d279abd0d32d26949b345e5f8fdf65e9272740af2281579",
+    "packages/palletvision-motion/src/palletvision_motion/passages.py": "28b1a71b1f275674d2aa60f28bb2cb409ce5fdafdd7ab2c6a01c8667b1d65b1b",
+    "packages/palletvision-motion/src/palletvision_motion/pixels.py": "61d98ecf0939dab158f8f181beb33cd562dba0c33387c3ffc16b59c87eb37d91",
+    "packages/palletvision-warehouse/src/palletvision_warehouse/scoring.py": "23017cd6169622fdfcb39620c4071705c83e6bc2588bab221e6e47b7f8678070",
+    "packages/palletvision-warehouse/src/palletvision_warehouse/replay.py": "f54c0a805f1efcb2ca44a5bbcae9460e843e268f31d62a56d96c07f9d78fddaf",
+    "packages/palletvision-warehouse/src/palletvision_warehouse/artifacts.py": "b9f2976a748c560fb9b847a7e325d2150c351cf0646d233e64ad7438c66178b3",
+    "packages/palletvision-warehouse/src/palletvision_warehouse/inputs.py": "1506b758e5bba85175447deef8c2bf4571bb6a8ec2b1c7ba3c8203e3f0ce0d58",
+    "packages/palletvision-zones/src/palletvision_zones/boundary.py": "590ef4e192d56839fce1c9074320272297c794cd723cbcad5189854a5a2ab047",
+    "packages/palletvision-zones/src/palletvision_zones/geometry.py": "5429aed8cbd0765a4649d8e2fd1b2c8e6b396e69f99f4f893e1e2f70bb9f36aa",
+    "packages/palletvision-warehouse/src/palletvision_warehouse/compare.py": "5afde7c397cc7d98c4b3609dc3ffd1a17d8227e509981ac4c184bf123f1462c7"
+  },
+  "report_sha256": {
+    "data/experiments/image-zones-only/comparison/clip_01.json": "855f0f1ac355d5ac2f741d220d59f1a298d7a140b4d9481cada350edba9828ee",
+    "data/experiments/image-zones-only/comparison/clip_02.json": "148cbe9009de8aca310858294fd91574449a27d77f96d8a81bd6ded27d765033",
+    "data/experiments/image-zones-only/comparison/clip_03.json": "21ee2a71ed6816029147c9c17e27463ab7182e5454ce27b27d2e9f5296f8ddca",
+    "data/experiments/image-zones-only/comparison/clip_04.json": "03df2ac17e03c6953bb1c9718980197b82dcfb42fd78bc795256131fc2b81c7e",
+    "data/experiments/image-zones-only/comparison/clip_05.json": "9e5b8dd866830a2e3e0f909280808882fe5e4c5f53cedd1749ee06116d314c4a",
+    "data/experiments/image-zones-only/comparison/clip_06.json": "74afaf8650e646d6ee446a4bf0ca9afcd73b9be7c465dba98b733440f22bc42d",
+    "data/experiments/image-zones-only/comparison/clip_07.json": "3fb10bdcbb1cc1adf2927809919012df28ca89e1905a9aa63dc8567a246abdd0",
+    "data/experiments/image-zones-only/comparison/clip_08.json": "ebe8a5caa2a67b8ec2d4d07eb99786db913f7645c6f338094b721e43212840ae",
+    "data/experiments/image-zones-only/comparison/clip_09.json": "207c9e3ed6d41ba954b0fde14822a21bd611a81a0c0a3bf582f924b9b1d9ee80",
+    "data/experiments/image-zones-only/comparison/clip_10.json": "75cb6033c7deb642f6c69164d015fe6c4e1f6faf007923cac4ea4038fbea2273",
+    "data/experiments/image-zones-only/comparison/results.json": "35d6fd15aa21741f8fcd75fef3362aed7e42181a6f1041e244eb51c4b7aa8d8f",
+    "data/experiments/image-zones-only/comparison/plan.json": "1a32b3066f940e482df7e3412bf89359969fce0308dd56692cf3573ba64fd5ce",
+    "data/experiments/image-zones-only/replay-clip06/events.jsonl": "3ea2511f3d3d9dc0aa906afb790002aaa8a4dcde4c08fd34e143d57b0817751c",
+    "data/experiments/image-zones-only/verification.json": "225e58321616c10b8fea65f2477d2dcbc2ccdfd12eba16fc8ce345bd8a40ce49"
+  },
+  "previous_image_only_reference": {
+    "metrics": {
+      "tp": 1370,
+      "fp": 128,
+      "fn": 4,
+      "expected": 1374,
+      "logged": 1498,
+      "precision": 0.9145527369826435,
+      "recall": 0.9970887918486172,
+      "f1": 0.9540389972144847
+    },
+    "report_sha256": {
+      "data/experiments/minimum-setup/comparison/clip_01.json": "91a12e342e8ce2b77e54f5ef086c55347e83bef848b5f9a61f2ed47c80860dd1",
+      "data/experiments/minimum-setup/comparison/clip_02.json": "86b8000101c54e3d1c3bd3626227c962ccb0bac4ee11a98a5758812c1b9d9a27",
+      "data/experiments/minimum-setup/comparison/clip_03.json": "6764017d7bda82f859c91d32521008edeaf5260a22067186c47ab837ab6f7a9b",
+      "data/experiments/minimum-setup/comparison/clip_04.json": "85c15094d8758d06fb0318119394e3483e00d1943f2361de4909884c8abc797d",
+      "data/experiments/minimum-setup/comparison/clip_05.json": "8ca5c49c4de52c55c6eecb5f0de01552da8d3cd835804360fdaac679050e48a1",
+      "data/experiments/minimum-setup/comparison/clip_06.json": "bfc94eb85f7573f14ea5b8cacd6af6eefb5c51efa4d1b56de8051b4de7528dd8",
+      "data/experiments/minimum-setup/comparison/clip_07.json": "f5168242b9a5c54a2c311313cf88d02e1b5f8ce3ebef0500755ed739db156640",
+      "data/experiments/minimum-setup/comparison/clip_08.json": "0466055155225e5b85545622839bf5d30b47f22954720bdc970ad01ee2561444",
+      "data/experiments/minimum-setup/comparison/clip_09.json": "024ba2beb0a4dc695af3ec23ca784ea2e36efac8594233106d7fe7d3b63ebc05",
+      "data/experiments/minimum-setup/comparison/clip_10.json": "7d53273729f8ec29aa65b183c241172ebf9bebf71fb844e374c98efb20ead80d",
+      "data/experiments/minimum-setup/comparison/results.json": "08e9a68a6a19d784c20cd3396498d9fb84a29e3d72aa0cedd65a2e9788998e2b",
+      "data/experiments/minimum-setup/comparison/plan.json": "5103ff547e9ddc28538d079444a629ebf04712072f23baf06da3b0db2b53e170",
+      "data/experiments/minimum-setup/replay-clip06/events.jsonl": "74478ae0e2eedcba1ef4c1d031f943aa99025b7ceac0a1d84d861c99612e1bf6",
+      "data/experiments/minimum-setup/verification.json": "4f4eb33271e366470301d93f73a22010e87e7ac56da9ca97b9b42eea77259e0f"
+    },
+    "note": "Previous image-only implementation before deleting its unused metric/calibration branch."
+  },
+  "historical_metric_reference": "../008-deterministic-events/results.json; implementation deleted",
+  "limitations": [
+    "Reviewed synthetic development clips, not an untouched test or measured real-site transfer.",
+    "Precisely defined synthetic floor outlines; manual marking error and camera drift unvalidated.",
+    "Historical metric measurements describe a deleted implementation and do not establish a causal calibration effect.",
+    "Truth used only for post-replay scoring; YOLO weights and saved predictions unchanged."
+  ]
+}

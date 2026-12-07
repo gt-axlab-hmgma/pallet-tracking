@@ -10,3 +10,7 @@
 - Licence: derived from the COCO YOLO26n weights (AGPL-3.0, Objects365 lineage). Settle with the PI before shipping; see `experiments/003-coco-init/README.md`.
 
 Findings and the other experiments: `experiments/FINDINGS.md`.
+
+A separate three-class synthetic warehouse model and fast-event recipe are recorded
+in `experiments/007-warehouse-fast-events/`. See `docs/warehouse-workflow.md` for
+calibrated movement logging; those synthetic scores do not supersede real LOCO results.
