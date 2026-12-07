@@ -6,7 +6,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from palletvision_events.record import EventFactory, ZoneEvent
-from palletvision_zones.engine import Transition
+from palletvision_zones.types import Transition
 
 SCHEMA = Path(__file__).resolve().parents[3] / "contracts" / "events.schema.json"
 T0 = datetime(2026, 10, 20, 14, 3, 11, 250000, tzinfo=UTC)

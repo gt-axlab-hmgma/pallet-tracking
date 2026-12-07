@@ -66,6 +66,6 @@ export interface ZoneEvent {
 export interface MutationResult {
   events: ZoneEvent[];
   sink_error: string | null;
-  /** The zone version could not be stored in the database (zones still saved locally). */
+  /** The zone version could not be persisted (zones still apply for this session). */
   config_error?: string | null;
 }
