@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from palletvision_warehouse.artifacts import write_json
+from palletvision_warehouse.compare import compare
 from palletvision_warehouse.replay import load_events, replay
 from palletvision_warehouse.review import review
 from palletvision_warehouse.scoring import match_events
@@ -20,6 +21,12 @@ def main(argv: list[str] | None = None) -> None:
     values = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(prog="pv-warehouse")
     commands = parser.add_subparsers(dest="command", required=True)
+    comparison = commands.add_parser("compare", help="compare conventional rules on frozen tracks")
+    comparison.add_argument("--manifest", type=Path, required=True)
+    comparison.add_argument("--out", type=Path, required=True)
+    comparison.add_argument(
+        "--variants", type=Path, help="JSON mapping names to PassageConfig options"
+    )
     replayer = commands.add_parser(
         "replay", help="replay frozen tracks and video; fast mode is the default"
     )
@@ -45,7 +52,10 @@ def main(argv: list[str] | None = None) -> None:
     server.add_argument("run", type=Path)
     server.add_argument("--port", type=int, default=8090)
     args = parser.parse_args(values)
-    if args.command == "replay":
+    if args.command == "compare":
+        variants = json.loads(args.variants.read_text()) if args.variants else None
+        print(json.dumps(compare(args.manifest, args.out, variants=variants)))
+    elif args.command == "replay":
         if args.detach:
             args.out.mkdir(parents=True, exist_ok=True)
             if any(args.out.iterdir()):
