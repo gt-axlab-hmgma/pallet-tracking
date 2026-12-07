@@ -24,6 +24,7 @@ members = [
     "palletvision-preprocess",
     "palletvision-track",
     "palletvision-train",
+    "palletvision-warehouse",
     "palletvision-zones",
 ]
 
@@ -1904,6 +1905,22 @@ requires-dist = [
     { name = "pycocotools", specifier = ">=2.0.8" },
     { name = "torch", marker = "sys_platform != 'win32'", specifier = ">=2.4" },
     { name = "torch", marker = "sys_platform == 'win32'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cu128" },
+]
+
+[[package]]
+name = "palletvision-warehouse"
+version = "0.1.0"
+source = { editable = "packages/palletvision-warehouse" }
+dependencies = [
+    { name = "palletvision-motion" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "palletvision-motion", editable = "packages/palletvision-motion" },
+    { name = "scipy", specifier = ">=1.11" },
 ]
 
 [[package]]
